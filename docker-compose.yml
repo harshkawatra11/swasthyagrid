@@ -1,0 +1,35 @@
+# One command: docker compose up --build, then open http://localhost:3000
+# No keys are needed. Copy .env.example to .env to switch on speech and model features.
+services:
+  backend:
+    build: ./backend
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_SOURCE: seed
+      LOGISTICS_STATE_PATH: /tmp/logistics_state.json
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE: http://localhost:8000
+        NEXT_PUBLIC_VOICE_WS_URL: ws://localhost:8000/ws/voice
+    environment:
+      NEXT_PUBLIC_API_BASE: http://localhost:8000
+      NEXT_PUBLIC_VOICE_WS_URL: ws://localhost:8000/ws/voice
+      API_BASE: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:3000"

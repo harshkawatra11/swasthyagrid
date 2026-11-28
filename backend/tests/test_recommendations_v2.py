@@ -384,3 +384,17 @@ def test_recommendation_table_by_type_and_district(capsys):
             print(f"  {district:24s} {row}")
         print(f"  total {len(recs)}")
     assert sum(sum(row.values()) for row in table.values()) == len(recs)
+
+
+def test_approval_in_a_demo_session_reaches_that_sessions_shipment() -> None:
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    q = {"demo_session": "11111111-2222-3333-4444-555555555555"}
+    with TestClient(app) as client:
+        rows = client.get("/api/v1/recommendations", params=q).json()["recommendations"]
+        rec = next(r for r in rows if r["status"] == "pending" and r.get("shipment_id"))
+        done = client.post(f"/api/v1/recommendations/{rec['id']}/approve", params=q, json={}).json()
+        shipment = client.get(f"/api/v1/logistics/shipments/{done['shipment_id']}", params=q).json()
+    assert shipment.get("shipment", shipment)["status"] != "recommended"

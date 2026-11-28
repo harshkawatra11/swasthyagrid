@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LineChart,
   ListChecks,
+  Mic,
   Pill,
   Radar,
   Stethoscope,
@@ -25,6 +26,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; group: Na
 export const navItems: NavItem[] = [
   { href: "/command", label: "Command Centre", icon: LayoutDashboard, group: "Command" },
   { href: "/voice", label: "Voice Control Room", icon: AudioLines, group: "Command" },
+  { href: "/register", label: "Voice register", icon: Mic, group: "Command" },
   { href: "/recommendations", label: "Recommendations", icon: ListChecks, group: "Command" },
   { href: "/districts", label: "District Comparison", icon: Columns3, group: "Districts" },
   { href: "/supply", label: "Dispatch", icon: Radar, group: "Supply Chain" },

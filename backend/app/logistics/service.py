@@ -34,7 +34,13 @@ from app.logistics.models import (
     TripPlan,
     Vehicle,
 )
-from app.logistics.store import JsonFileStateStore, LogisticsState, MemoryStateStore, StateStore
+from app.logistics.store import (
+    JsonFileStateStore,
+    LogisticsState,
+    MemoryStateStore,
+    S3MirroredStateStore,
+    StateStore,
+)
 from app.logistics.views import (
     DriverRef,
     GanttSegment,
@@ -430,6 +436,31 @@ class LogisticsService:
 
     def _delivery_entries(self) -> list[dict]:
         return [e for e in self.state.stock_overlay if e["units"] > 0]
+
+    def record_register_entry(self, facility_id: str, changes: list[tuple[str, int]], ref: str) -> None:
+        """Apply a confirmed stock register entry through the same overlay a delivery writes to,
+        so cover, risk and recommendations recompute. Seed data only: with live Firestore the
+        CRM owns the stock rows."""
+        with self._lock:
+            if self.repo.live_source != "seed":
+                raise ShipmentStateError("Stock is owned by the CRM while Firestore is live")
+            now = self.now()
+            for medicine_name, units in changes:
+                if units:
+                    self.state.stock_overlay.append(
+                        {
+                            "facility_id": facility_id,
+                            "medicine_name": medicine_name,
+                            "units": units,
+                            "shipment_id": ref,
+                            "at": iso(now),
+                        }
+                    )
+            self.log("health_centre_staff", "register", None, f"{ref} {facility_id}")
+            self.repo.invalidate()
+            self._refresh_recs(now)
+            self._dirty = True
+            self._save(force=True)
 
     # ------------------------------------------------------------------ shipments: creation
 
@@ -1789,7 +1820,15 @@ def build_logistics_service(
     settings: Settings | None = None,
 ) -> LogisticsService:
     settings = settings or get_settings()
-    store = JsonFileStateStore(settings.logistics_state_path)
+    if settings.state_s3_bucket:
+        store: StateStore = S3MirroredStateStore(
+            settings.logistics_state_path,
+            settings.state_s3_bucket,
+            settings.state_s3_prefix,
+            settings.state_s3_min_interval_s,
+        )
+    else:
+        store = JsonFileStateStore(settings.logistics_state_path)
     scenario_start = (
         parse_iso(settings.logistics_scenario_start) if settings.logistics_scenario_start else None
     )

@@ -52,7 +52,7 @@ def test_warehouses(logistics):
 
 def test_warehouse_stock_shape(logistics):
     stock = logistics["warehouse_stock"]
-    assert len(stock) == 6 * 7
+    assert len(stock) == 6 * 12
     ref = datetime.fromisoformat(logistics["_meta"]["reference_start"])
     soon = [
         r for r in stock

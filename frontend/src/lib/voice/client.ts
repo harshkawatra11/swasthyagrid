@@ -5,6 +5,9 @@ import { startMicCapture, type MicCapture } from "./capture";
 import {
   defaultVoiceUrl,
   type ClientFrame,
+  type CommitResult,
+  type RegisterDraft,
+  type RegisterLine,
   type FactCard,
   type ServerFrame,
   type TranscriptLine,
@@ -30,6 +33,11 @@ export interface VoiceState {
   lastLlm: string | null;
   metrics: { turns: number; medianFirstAudioMs: number | null; lastFirstAudioMs: number | null };
   errorMessage: string | null;
+  /** False when the server has no speech key. */
+  speechKeySet?: boolean;
+  /** Register mode: the draft being read back, or the entry just saved. */
+  registerDraft?: RegisterDraft | null;
+  registerResult?: CommitResult | null;
 }
 
 export interface StartOptions {
@@ -38,6 +46,8 @@ export interface StartOptions {
   mode?: VoiceMode;
   /** false opens a typed-only session without asking for the microphone. */
   mic?: boolean;
+  /** Facility id: every utterance becomes a stock register draft for it. */
+  register?: string;
 }
 
 /** The subset of WebSocket the client uses (lets tests inject a fake). */
@@ -143,6 +153,7 @@ export class VoiceClient {
   private opened = false;
   private started = false;
   private scope: string | null = null;
+  private registerFacility: string | null = null;
   private pttHeld = false;
   private activeTurnId: string | null = null;
   private interruptedTurns = new Set<string>();
@@ -216,6 +227,7 @@ export class VoiceClient {
     if (opts.language) this.state = { ...this.state, language: opts.language };
     if (opts.mode) this.state = { ...this.state, mode: opts.mode };
     if (opts.scope !== undefined) this.scope = opts.scope;
+    this.registerFacility = opts.register ?? null;
     this.set({ status: "connecting", errorMessage: null });
 
     const url = this.deps.url();
@@ -252,8 +264,9 @@ export class VoiceClient {
         t: "hello",
         language: this.state.language,
         scope: this.scope,
-        mode: this.state.mode,
+        mode: this.registerFacility ? "register" : this.state.mode,
         protocol: 2,
+        ...(this.registerFacility ? { facility_id: this.registerFacility } : {}),
       });
       this.set({ status: "connected" });
     };
@@ -351,6 +364,15 @@ export class VoiceClient {
     this.updateLines((ls) => ls.map((l) => (l.streaming ? { ...l, streaming: false, interrupted: true } : l)));
   }
 
+  /** On-screen edits to a draft, so a spoken confirm saves what the screen shows. */
+  sendRegisterLines(draftId: string, lines: RegisterLine[]): void {
+    this.send({ t: "register_lines", draft_id: draftId, lines });
+  }
+
+  sendRegisterDiscard(draftId: string): void {
+    this.send({ t: "register_discard", draft_id: draftId });
+  }
+
   sendTyped(text: string): boolean {
     const body = text.trim();
     if (!body) return false;
@@ -440,6 +462,7 @@ export class VoiceClient {
           sttMode: frame.sttMode === "ws" ? "ws" : "typed",
           ttsMode: frame.ttsMode ?? null,
           stack: frame.stack ?? null,
+          speechKeySet: frame.speechKeySet,
           phase: this.state.phase === "idle" ? "listening" : this.state.phase,
         });
         break;
@@ -500,6 +523,15 @@ export class VoiceClient {
       case "turn_end":
         this.onTurnEnd(frame);
         break;
+      case "register_draft":
+        this.set({ registerDraft: frame.draft, registerResult: null });
+        break;
+      case "register_committed":
+        this.set({ registerDraft: null, registerResult: frame.result });
+        break;
+      case "register_discarded":
+        this.set({ registerDraft: null });
+        break;
       case "error":
         this.set({ errorMessage: frame.message });
         if (frame.fatal) this.stop();
@@ -550,6 +582,12 @@ export class VoiceClient {
     this.set({
       thinkingLabel: null,
       lastLlm: frame.metrics?.llm ?? this.state.lastLlm,
+      // A provider that actually served the turn replaces the planned one.
+      stack: this.state.stack && {
+        ...this.state.stack,
+        stt: frame.metrics?.stt_provider ?? this.state.stack.stt,
+        tts: frame.metrics?.tts_provider ?? this.state.stack.tts,
+      },
       metrics: {
         turns: this.state.metrics.turns + 1,
         medianFirstAudioMs: median(this.firstAudioMs),

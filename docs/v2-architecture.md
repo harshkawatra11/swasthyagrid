@@ -31,7 +31,7 @@ Reference data is generated deterministically (fixed seeds) and committed under 
 - `seed_districts.json`: 5 districts, 40 facilities, stock, beds, doctors, diagnostics.
 - `seed_logistics.json`: 6 warehouses, 31 vehicles, 40 drivers, warehouse stock.
 - `seed_logistics_history.json`: 90 days of shipment history (read-only; never mixed into live state, but analytics read both).
-- `medicine_catalog.json`: 7 medicines with unit, weight, carton and pallet sizes, cold-chain and emergency flags, base daily consumption.
+- `medicine_catalog.json`: 12 medicines: 7 acute tracer medicines and 5 chronic-disease medicines (amlodipine, telmisartan, metformin, glimepiride, atorvastatin), each with unit, weight, carton and pallet sizes, cold-chain and emergency flags, base daily consumption.
 - `routes.json`: 365 road routes from OSRM, keyed `"{origin_id}->{dest_id}"`, each with `distance_m`, `duration_s` and a polyline. The planner never builds a trip for a pair missing from this file, and the app never calls OSRM at runtime.
 
 All datetimes are ISO-8601 UTC with a trailing `Z` on the wire. The UI renders them in `Asia/Kolkata`.

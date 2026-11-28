@@ -10,6 +10,7 @@ import { useScope, withScope } from "@/lib/scope";
 import { useVoice } from "@/lib/voice/VoiceSessionProvider";
 import type { VoiceLanguage, VoiceMode } from "@/lib/voice/protocol";
 import { ConversationPanel } from "./ConversationPanel";
+import { SpeechKeyNotice } from "./SpeechKeyNotice";
 import { VoiceStage } from "./VoiceStage";
 import { connectionLabel, FOOTER_NOTE } from "./voice-copy";
 import { useAsk } from "./useAsk";
@@ -90,6 +91,8 @@ export function VoicePage() {
           </span>
         </div>
       </div>
+
+      <SpeechKeyNotice keySet={state.speechKeySet} />
 
       <div className="grid min-h-0 grid-cols-1 gap-3 lg:flex-1 lg:grid-cols-12">
         <div className="min-h-[520px] lg:col-span-8 lg:min-h-0">

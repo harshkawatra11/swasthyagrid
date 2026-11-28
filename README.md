@@ -4,10 +4,11 @@
 
 *Forecast the stock-out before it happens, propose the fix, watch the truck move, close the loop when the delivery is confirmed.*
 
-[![Live App](https://img.shields.io/badge/Live_App-gnani--swasthyagrid.vercel.app-2dd4a7?style=for-the-badge&logo=vercel&logoColor=white)](https://gnani-swasthyagrid.vercel.app)
-[![Backend](https://img.shields.io/badge/Backend-Cloud_Run-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)](https://gnani-swasthyagrid-api-1007546129237.asia-south1.run.app/health)
-[![Backend tests](https://img.shields.io/badge/backend_tests-392_passing-19b98c?style=for-the-badge&logo=pytest&logoColor=white)](#testing-and-evaluation)
-[![Frontend tests](https://img.shields.io/badge/frontend_tests-271_passing-19b98c?style=for-the-badge&logo=vitest&logoColor=white)](#testing-and-evaluation)
+[![Live App](https://img.shields.io/badge/Live_App-d1pms6xa87c067.cloudfront.net-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](https://d1pms6xa87c067.cloudfront.net)
+[![AWS](https://img.shields.io/badge/Runs_on-AWS_Sydney_(ap--southeast--2)-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](#runs-on-aws)
+[![Amazon Bedrock](https://img.shields.io/badge/Amazon_Bedrock-gpt--oss-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white)](#runs-on-aws)
+[![Backend tests](https://img.shields.io/badge/backend_tests-461_passing-19b98c?style=for-the-badge&logo=pytest&logoColor=white)](#testing-and-evaluation)
+[![Frontend tests](https://img.shields.io/badge/frontend_tests-278_passing-19b98c?style=for-the-badge&logo=vitest&logoColor=white)](#testing-and-evaluation)
 [![License](https://img.shields.io/badge/license-Apache_2.0-93691f?style=for-the-badge)](LICENSE)
 
 [![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org)
@@ -16,9 +17,9 @@
 [![Gnani Prisma](https://img.shields.io/badge/Gnani_Prisma_v2.5-speech_to_text-5b8def?style=for-the-badge)](https://www.gnani.ai)
 [![Gnani Timbre](https://img.shields.io/badge/Gnani_Timbre_v2.5-text_to_speech-5b8def?style=for-the-badge)](https://www.gnani.ai)
 [![Gnani Evon](https://img.shields.io/badge/Gnani_Evon_v3.3-primary_LLM-5b8def?style=for-the-badge)](https://huggingface.co/gnani/gnani-evon-v3.3-30B-A3B)
-[![Gemini](https://img.shields.io/badge/Gemini-live_fallback_%2B_typed_ask-9b87f5?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev)
-[![Firestore](https://img.shields.io/badge/Firestore-CRM_ledger-f2b84b?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/docs/firestore)
+[![Gemini](https://img.shields.io/badge/Gemini-fallback-9b87f5?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev)
 
+[Runs on AWS](#runs-on-aws) &middot;
 [The problem](#the-problem) &middot;
 [The loop](#the-loop-not-five-screens) &middot;
 [Voice stack](#voice-and-language-stack) &middot;
@@ -35,6 +36,97 @@
 [Code for a Billion](#code-for-a-billion)
 
 </div>
+
+---
+
+## Runs on AWS
+
+Live: **https://d1pms6xa87c067.cloudfront.net** (Amazon CloudFront in front of one Amazon EC2 instance in Sydney, `ap-southeast-2`).
+Built for Techfest 2026-27 Campus to Cloud, sponsored by AWS. All stock, facility and delivery data is simulated.
+
+The prototype runs in Sydney because the hackathon's AWS project only allows that region. A state deployment would
+move to Mumbai (`ap-south-1`) by changing one variable (`REGION` in `deploy/aws/deploy.sh`, `AWS_REGION` in the
+backend). Data in the prototype is held in Sydney, not in India.
+
+| AWS service | What it does in SwasthyaGrid | Why this one |
+|---|---|---|
+| Amazon CloudFront | One HTTPS URL for the app, the REST API, the live stream and the voice WebSocket | TLS and WebSockets with no certificate to manage; edges in India |
+| Amazon EC2 (t8i.small, Amazon Linux 2023) | Runs Nginx, the Next.js frontend and the FastAPI backend in Docker | The backend holds a live simulation loop, a server-sent event stream and voice sockets, which need a long-running process |
+| Amazon Bedrock (openai.gpt-oss-120b) | Answers typed and spoken questions and drafts register lines, calling tools that read live data | Managed model in Sydney; short-term API keys minted from the instance role, so no model secret sits on the server |
+| Amazon S3 | Keeps a snapshot of the supply-chain state and the release bundles | A rebuilt instance resumes where it left off; versioned and encrypted |
+| AWS Systems Manager | Parameter Store holds speech keys as SecureString; Run Command deploys each release | No SSH port open; no keys in the image or the repository |
+| Amazon CloudWatch Logs | Collects backend, frontend and Nginx logs | One place to read errors during the demo |
+| AWS IAM | One instance role with only the permissions above | Least privilege |
+| AWS Budgets | Alert at 80% of a $10 monthly budget | Keeps the build inside Free plan credits |
+
+What stays outside AWS: Gnani Vachana speech (Sarvam as fallback) for Indian-language speech to text and voice,
+because their Hindi and Hinglish models are the reason the register works by voice. If every model or speech key is
+missing, the rule parser and typed entry still work.
+
+Architecture:
+
+    Browser (centre staff, district officer)
+       │ HTTPS / WSS
+    Amazon CloudFront ──► EC2 (Nginx :80)
+                             ├─ /      → Next.js 16 (sg-frontend)
+                             └─ /be/   → FastAPI (sg-backend) ──► Amazon Bedrock (LLM)
+                                                              ├─► Amazon S3 (state snapshot)
+                                                              ├─► SSM Parameter Store (keys)
+                                                              ├─► CloudWatch Logs
+                                                              └─► Gnani / Sarvam (speech)
+
+Deploy your own: see [docs/11-aws-deployment.md](docs/11-aws-deployment.md).
+
+## Build for Bharat (Wispr Flow × Scaler): run it in one command
+
+```bash
+docker compose up --build
+```
+
+Then open <http://localhost:3000>. The backend answers on <http://localhost:8000/health>. No `.env` file and no keys are needed to start. All stock, facility and delivery data is simulated.
+r
+The hosted backend was not reachable on 28 Nov 2026 (see [Deployed environments](#deployed-environments)), so use this local run to try the voice register.
+
+### The task done by speaking: the PHC stock register
+
+Staff at a government primary or community health centre (PHC or CHC) in a village or a tier 2 or tier 3 town end the day by updating the stock register. In SwasthyaGrid they open **Voice register** (`/register`), choose the facility, hold the microphone and say the entry in Hindi, Hinglish or English.
+
+1. Speak: "Paracetamol ke 120 strip aaye, 30 diye", or "ORS 40 sachet received, 25 issued, 3 expired".
+2. The app transcribes it and splits it into lines: medicine, received, issued, wasted.
+3. It reads the lines back with the new balance and asks "Confirm?". Medicines outside the catalogue are flagged and are never written.
+4. Say "haan, confirm" or tap **Confirm and save**. Say "nahi" or tap **Discard** to drop it. Nothing is written before this.
+5. Stock, days of cover, facility risk and recommendations recompute, and the Command Centre shows the new numbers.
+
+Without a speech key the same sentence can be typed in the box under the microphone.
+
+The catalogue holds 12 medicines: 7 tracer medicines and a chronic basket of Amlodipine 5 mg, Telmisartan 40 mg, Metformin 500 mg, Glimepiride 1 mg and Atorvastatin 10 mg. The built-in rule parser reads all 14 utterances in its test set (`backend/tests/test_register_parser.py`). That is a test set, not a field accuracy figure.
+
+### Keys (all optional)
+
+Copy `.env.example` to `.env` and fill in what you have.
+
+| Key | Turns on |
+|---|---|
+| `GNANI_API_KEY` | Speech in and out through Gnani Prisma and Timbre |
+| `SARVAM_API_KEY` | Speech fallback through Sarvam, and Sarvam 105B as the third language model |
+| `GEMINI_API_KEY` | Gemini for the voice agent, register parsing, briefing and typed Ask |
+| `EVON_BASE_URL` | Gnani Evon v3.3, only when you host an endpoint for it |
+
+### Fallback chains
+
+- **Speech:** Gnani, then Sarvam. It switches on a connect error, HTTP 401, 403, 429 or 5xx, or a socket that closes before the first transcript or audio chunk. It never switches once a turn has produced output. A failed provider is parked for 60 seconds. The voice page names the provider that served each turn.
+- **Language model:** Evon v3.3 (only when `EVON_BASE_URL` is set), then Gemini 3.5 Flash Lite, then Sarvam 105B. `LLM_PRIMARY=gemini` swaps the first two. The typed Ask endpoint uses Gemini only.
+- **Register parsing:** the language model first, then the built-in rules if no model is configured, the call fails, or the reply names a medicine or quantity that was not said.
+
+### What runs with no keys
+
+| Works | Needs a key |
+|---|---|
+| Command Centre, recommendations, dispatch, fleet, drivers, inventory and the other dashboards | Microphone input and spoken replies |
+| Forecasts, risk flags and transfer proposals (rules, no model) | Voice Control Room answers (a language model key) |
+| Voice register by typing: parse, read back, confirm, stock update | AI-written briefing (without a key it is a template) |
+
+`/voice` and `/register` say "Speech key not set" when no speech key is present.
 
 ---
 
@@ -190,9 +282,9 @@ Evon v3.3 needs an 80 GB-class GPU (H100, H200 or A100) to serve; no free server
 
 | Path | Model | How to switch |
 |---|---|---|
-| Voice speech-to-text | Gnani Prisma v2.5 | `GNANI_STT_MODEL=prisma-v3.0` for automatic language detection |
-| Voice text-to-speech | Gnani Timbre v2.5 | `GNANI_TTS_MODEL=timbre-v3.0` plus a Timbre v3 voice name |
-| Voice LLM and the AI briefing | **Evon v3.3 when `EVON_BASE_URL` is set, else Gemini** | Set `EVON_BASE_URL` to any OpenAI-compatible endpoint serving Evon |
+| Voice speech-to-text | Gnani Prisma v2.5, then Sarvam saaras | `GNANI_STT_MODEL=prisma-v3.0` for automatic language detection |
+| Voice text-to-speech | Gnani Timbre v2.5, then Sarvam bulbul | `GNANI_TTS_MODEL=timbre-v3.0` plus a Timbre v3 voice name |
+| Voice LLM and the AI briefing | **Evon v3.3 when `EVON_BASE_URL` is set, else Gemini, then Sarvam 105B** | Set `EVON_BASE_URL` to any OpenAI-compatible endpoint serving Evon |
 | Typed Ask endpoint | Gemini (`google-genai`, automatic function calling) | Gemini only |
 
 ### Run Evon v3.3 yourself
@@ -322,7 +414,7 @@ Every card is tied to a real file in this repository.
 
 | Technology | Role here | Where |
 |---|---|---|
-| Next.js 16 (App Router, Turbopack) | 18 dashboard routes (11 sidebar tabs plus drill-downs), the typed Ask API route, static generation everywhere it can be | `frontend/src/app/` |
+| Next.js 16 (App Router, Turbopack) | 18 dashboard routes (14 sidebar tabs plus drill-downs), the typed Ask API route, static generation everywhere it can be | `frontend/src/app/` |
 | React 19 | Client islands: voice orb, live map layers, command palette, decision board | `frontend/src/components/` |
 | TypeScript 5 | One OpenAPI-generated type set shared by every hook, page and card | `frontend/src/lib/api/openapi.ts`, `types.ts` |
 | Tailwind CSS 4 (CSS-first tokens) | Dark and light control-room theme, no hex literal in any component | `frontend/src/app/globals.css` |
@@ -344,7 +436,7 @@ Every card is tied to a real file in this repository.
 | Google Cloud Run, Artifact Registry, Secret Manager | Backend hosting, Always Free tier, scale to zero | `backend/scripts/deploy.sh` |
 | GitHub Actions | Lint, typecheck, test and build gate on every push and pull request | `.github/workflows/ci-cd.yml` |
 | Playwright | End-to-end specs and the fit-at-1920x1080 screenshot tooling | `frontend/e2e/`, `frontend/scripts/fit-check.mjs` |
-| Vitest, Pytest, Ruff | 271 frontend unit tests, 392 backend tests, backend lint | `frontend/src/**/*.test.ts*`, `backend/tests/` |
+| Vitest, Pytest, Ruff | 278 frontend unit tests, 452 backend tests, backend lint | `frontend/src/**/*.test.ts*`, `backend/tests/` |
 
 ## What is in this repository
 
@@ -360,6 +452,8 @@ The CRM is a separate git repository (`SwasthyaGrid-CRM`, branch `feat/deliverie
 
 Everything below describes the single live deployment. For how multiple independent state or country deployments would relate to each other without sharing facility-level data, see [`docs/federation.md`](docs/federation.md).
 
+The diagram below shows the earlier Vercel and Cloud Run build. The current AWS deployment is drawn in [Runs on AWS](#runs-on-aws).
+
 ```mermaid
 flowchart LR
   subgraph Browser
@@ -367,9 +461,9 @@ flowchart LR
     VP[/voice page<br/>R3F glass orb/]
   end
   subgraph Vercel[Vercel]
-    VDEP[gnani-swasthyagrid.vercel.app<br/>auto-deploy on push]
+    VDEP[swasthyagrid.vercel.app<br/>auto-deploy on push]
   end
-  subgraph CloudRun[Google Cloud Run, asia-south1]
+  subgraph CloudRun[Google Cloud Run, us-central1]
     API[REST /api/v1/*]
     SSE[SSE /api/v1/logistics/stream]
     WS[WS /ws/voice]
@@ -457,6 +551,7 @@ The sidebar groups pages as follows. All pages are scope-aware: a global distric
 |---|---|---|---|
 | Command | Command Centre | `/command` | State KPIs, Rajasthan choropleth, district league table, facility-by-dimension heatmap, live trucks, AI briefing. `/` and `/overview` redirect here. |
 | Command | Voice Control Room | `/voice` | Glass orb, live transcript, tool trace, fact cards, typed fallback |
+| Command | Voice register | `/register` | Speak or type the day's stock register, hear it read back, confirm, and stock and risk update |
 | Command | Recommendations | `/recommendations` | Approve, modify, reject; shows the shipment an approval created |
 | Districts | District Comparison | `/districts` | **One screen, no page scroll.** KPI band, five district small-multiples, and the comparison matrix, medicine-cover heatmap and footfall forecast all visible at once in one dense row. |
 | Districts | District Detail | `/districts/[districtId]` | Reached by drill-down, not in the sidebar |
@@ -555,7 +650,7 @@ Protocol details are in [`docs/v2-architecture.md`](docs/v2-architecture.md).
 
 The supply chain is a deterministic simulation on top of real road geometry. It exists so that a recommendation has somewhere to go.
 
-- **Master data.** 6 warehouses (one state central warehouse in Jaipur and one district drug warehouse per district), 31 vehicles in 5 classes (two of them refrigerated), 40 drivers, a 7-medicine catalogue with pack sizes, weights and cold-chain flags, 365 precomputed road routes, and 90 days of shipment history for charts.
+- **Master data.** 6 warehouses (one state central warehouse in Jaipur and one district drug warehouse per district), 31 vehicles in 5 classes (two of them refrigerated), 40 drivers, a catalogue of 12 medicines: 7 acute tracer medicines and 5 chronic-disease medicines (amlodipine, telmisartan, metformin, glimepiride, atorvastatin), with pack sizes, weights and cold-chain flags, 365 precomputed road routes, and 90 days of shipment history for charts.
 - **Simulator.** An accelerated clock (default 60 simulated seconds per real second) drives a tick loop once per real second. A trip is a list of segments (load, drive, dwell, incident). Position, status and events are derived from the trip and the current sim time, so a restart reproduces the same history. Incidents (traffic, checkpost, tyre puncture and similar) and refrigerated-cargo temperature excursions are drawn from a seeded random source keyed on the shipment id.
 - **Planner.** Picks the smallest adequate vehicle class, then a driver on shift with driving hours to spare, and reserves warehouse stock. Shipments that cannot be assigned stay queued with a readable reason (for example "No refrigerated vehicle free at DDW Kota until 15:40").
 - **Statuses.** `recommended`, `approved`, `loading`, `in_transit`, `delayed`, `arrived`, `delivered`, `cancelled`. All but the last two stored ones are derived from the trip timeline.
@@ -587,7 +682,7 @@ The `risk_index` (0 to 100, shown per district on the league table and the choro
 
 The AI briefing on the Command Centre is a call through the LLM router (Gnani Evon v3.3 when `EVON_BASE_URL` is set, else Gemini) over the compact `state-summary` JSON, cached for 10 real minutes, with a system prompt that forbids inventing numbers. Without any provider configured, or on an API error, it falls back to a deterministic template built from the same numbers, and the UI labels it "Automatic summary" instead of "AI briefing" so the distinction is visible, not hidden. When a real provider answers, the label names which one: "AI briefing · Gnani Evon v3.3" or "AI briefing · Gemini".
 
-The Inventory page's stock-cover heatmap is the same idea applied to medicines instead of dimensions: rows are facilities, columns are the seven catalogue medicines, colour is days of cover.
+The Inventory page's stock-cover heatmap is the same idea applied to medicines instead of dimensions: rows are facilities, columns are the catalogue's 12 medicines: 7 acute tracer medicines and 5 chronic-disease medicines (amlodipine, telmisartan, metformin, glimepiride, atorvastatin), colour is days of cover.
 
 <p align="center"><img src="docs/v2-shots/readme/inventory-heatmap.png" alt="Inventory cover heatmap" width="90%"></p>
 
@@ -602,27 +697,35 @@ What is real:
 - **Map tiles.** Esri Canvas gray tiles by default (attribution "Tiles (c) Esri"). CARTO tiles are optional via `NEXT_PUBLIC_MAP_TILES=carto`. Both include OpenStreetMap contributors' data.
 
 ## Deployed environments
+r
+| Environment | URL | Status |
+|---|---|---|
+| AWS (CloudFront, EC2 in Sydney, Bedrock) | https://d1pms6xa87c067.cloudfront.net | Current. See [Runs on AWS](#runs-on-aws) and [docs/11-aws-deployment.md](docs/11-aws-deployment.md) |
+| Google Cloud Run backend | `swasthyagrid-api` in `us-central1` | Earlier build, not maintained for this submission |
+| Vercel frontend | `swasthyagrid.vercel.app` | Earlier build, not maintained for this submission |
+
+> **Status, 28 Nov 2026.** The frontend at `swasthyagrid.vercel.app` and the Cloud Run backend are both live, with simulated data. To run everything locally without keys: `docker compose up --build`, then open http://localhost:3000.
 
 ```mermaid
 flowchart LR
-  GH[GitHub main] -->|Git integration, automatic| V[Vercel<br/>gnani-swasthyagrid.vercel.app]
+  GH[GitHub master] -->|Git integration, automatic| V[Vercel<br/>swasthyagrid.vercel.app]
   GH -.->|manual: bash scripts/deploy.sh| CB[Cloud Build]
   CB --> AR[Artifact Registry]
-  AR --> CR[Cloud Run<br/>asia-south1, scale to zero]
+  AR --> CR[Cloud Run<br/>us-central1, scale to zero]
   V -->|NEXT_PUBLIC_API_BASE| CR
 ```
 
-**Frontend.** Live at [gnani-swasthyagrid.vercel.app](https://gnani-swasthyagrid.vercel.app). The Vercel project is Git-connected to the `harshkawatra11/swasthyagrid` repository's `main` branch; every push builds and promotes to production automatically, with `NEXT_PUBLIC_API_BASE` and `NEXT_PUBLIC_VOICE_WS_URL` set as encrypted project environment variables pointing at the Cloud Run backend below.
+**Frontend.** Live at [swasthyagrid.vercel.app](https://swasthyagrid.vercel.app). The Vercel project is Git-connected to the `harshkawatra11/SwasthyaGrid-HealthTech` repository's `master` branch; every push builds and promotes to production automatically, with `NEXT_PUBLIC_API_BASE` and `NEXT_PUBLIC_VOICE_WS_URL` set as encrypted project environment variables pointing at the Cloud Run backend below.
 
-**Backend.** Deployed to Google Cloud Run in `asia-south1` (Mumbai, chosen over the free-tier regions because it sits next to Gnani's API and this project's users), on its own Google Cloud project. Deploy it yourself with:
+**Backend.** Configured for Google Cloud Run in `us-central1` (an Always Free tier region), service `swasthyagrid-api`. Deploy it yourself with:
 
 ```bash
 cd backend
 cp deploy.env.yaml.example deploy.env.yaml   # edit FRONTEND_ORIGINS, optionally EVON_BASE_URL
-GCP_PROJECT_ID=<your project> GCP_REGION=asia-south1 bash scripts/deploy.sh
+GCP_PROJECT_ID=<your project> GCP_REGION=us-central1 bash scripts/deploy.sh
 ```
 
-The script builds the image with Cloud Build, pushes it to Artifact Registry, and deploys to Cloud Run with `--min-instances 0 --max-instances 1`, so it bills only outside the Always Free tier's `us-central1`/`us-east1`/`us-west1` regions at a small, usage-based rate for a demo. It expects three Secret Manager secrets already created: `gemini-api-key`, `gnani-api-key`, `logistics-service-token` (`backend/scripts/setup_secrets.sh` creates the first two). Unlike the frontend, **the backend does not redeploy automatically on push**; see [CI/CD](#cicd) for exactly what is and is not automated.
+The script builds the image with Cloud Build, pushes it to Artifact Registry, and deploys to Cloud Run with `--min-instances 0 --max-instances 1`, so an idle demo stays within the Always Free tier. It expects four Secret Manager secrets already created: `gemini-api-key`, `gnani-api-key`, `sarvam-api-key`, `logistics-service-token` (`backend/scripts/setup_secrets.sh` creates the first two). Unlike the frontend, **the backend does not redeploy automatically on push**; see [CI/CD](#cicd) for exactly what is and is not automated.
 
 **The trade-off of staying free.** Scale to zero means Cloud Run can recycle the single instance whenever it is idle. Because the logistics simulator's state lives in memory, a cold start resets the scenario to 08:30 IST with a fresh set of shipments, and any open SSE stream or voice WebSocket is dropped when the instance is recycled under it. The dashboard and voice page reconnect automatically. This is a fine trade-off for a demo you drive live; it is not a substitute for a real state store if the backend needs to stay in sync over a long period untouched.
 
@@ -715,7 +818,10 @@ None of the values below are real. Never commit `.env*` files. `backend/.env`, `
 | `GNANI_TTS_MODEL` | `timbre-v2.5` | TTS model |
 | `GNANI_TTS_VOICE_EN`, `GNANI_TTS_VOICE_HI` | `Kaveri`, `Nalini` | TTS voice per language |
 | `GNANI_TTS_MODE` | `ws` | TTS transport, `ws` or `rest` |
-| `LLM_PRIMARY` | `evon` | Provider order: `evon` (then Gemini) or `gemini` (then Evon) |
+| `SARVAM_API_KEY` | none | Speech fallback (STT and TTS) and the third language model |
+| `SARVAM_CHAT_MODEL`, `SARVAM_STT_MODEL`, `SARVAM_TTS_MODEL` | `sarvam-105b-conversations`, `saaras:v3-realtime`, `bulbul:v3` | Sarvam models |
+| `SARVAM_SPEAKER`, `SARVAM_TTS_MODE`, `VOICE_LANGUAGE` | `simran`, `ws`, `auto` | Sarvam voice, TTS transport and listening language |
+| `LLM_PRIMARY` | `evon` | Order of the first two providers: `evon` then Gemini, or `gemini` then Evon. Sarvam is always third |
 | `LLM_STREAM_WITH_TOOLS` | `true` | Single streaming planning call that can carry tool calls |
 | `EVON_BASE_URL` | none | A vLLM/SGLang/HF Endpoint `/v1` URL serving `gnani/gnani-evon-v3.3`; unset means Gemini answers every voice turn and briefing |
 | `EVON_API_KEY` | none | Bearer token, only needed for a hosted endpoint (e.g. an HF Inference Endpoint) |
@@ -735,6 +841,15 @@ None of the values below are real. Never commit `.env*` files. `backend/.env`, `
 | `CORS_ORIGINS` | localhost and 127.0.0.1 on ports 3000 and 3001 | Allowed origins |
 | `CORS_ORIGIN_REGEX` | `http://(localhost\|127\.0\.0\.1):30\d\d` (unset in production) | Dev origins, used by CORS and the voice origin check |
 | `ENVIRONMENT` | `local` | `production` disables admin endpoints and the dev origin regex |
+| `AWS_REGION` | `ap-southeast-2` | Region for Bedrock, S3 and SSM; `ap-south-1` for a Mumbai deployment |
+| `BEDROCK_ENABLED` | `false` | Adds Amazon Bedrock to the LLM router |
+| `BEDROCK_BASE_URL` | `https://bedrock-mantle.ap-southeast-2.api.aws/v1` | Bedrock's OpenAI-compatible Chat Completions endpoint |
+| `BEDROCK_MODEL` | `openai.gpt-oss-120b` | Bedrock model id |
+| `BEDROCK_API_KEY` | none | Long-term Bedrock key; empty means short-term keys minted from the AWS role |
+| `BEDROCK_REASONING_EFFORT` | `low` | Reasoning effort sent to the model |
+| `STATE_S3_BUCKET` | none | Mirror the logistics state file to this S3 bucket; unset turns the mirror off |
+| `STATE_S3_PREFIX` | `logistics/` | Key prefix inside the bucket |
+| `STATE_S3_MIN_INTERVAL_S` | `30` | Fewest seconds between two uploads of the state file |
 
 ### `frontend/.env.local`
 
@@ -758,8 +873,8 @@ None of the values below are real. Never commit `.env*` files. `backend/.env`, `
 
 Two independent mechanisms, and one honest gap between them:
 
-- **Quality gate**: [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), GitHub Actions, runs on every push and every pull request to `main`. Backend job: install, `ruff check .`, `pytest -q --cov=app` with `DATA_SOURCE=seed`. Frontend job: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`. Neither job has a `|| true` escape hatch; a failing test fails the run.
-- **Frontend deploy**: Vercel's own Git integration, connected directly to this repository, builds and promotes to production on every push to `main`. There is deliberately no deploy step inside the GitHub Actions workflow for the frontend; Vercel's managed build pipeline is the more reliable mechanism for that half of the job.
+- **Quality gate**: [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), GitHub Actions, runs on every push and every pull request to `main` or `master`. Backend job: install, `ruff check .`, `pytest -q --cov=app` with `DATA_SOURCE=seed`. Frontend job: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`. Neither job has a `|| true` escape hatch; a failing test fails the run.
+- **Frontend deploy**: Vercel's own Git integration, connected directly to this repository, builds and promotes to production on every push to `master`. There is deliberately no deploy step inside the GitHub Actions workflow for the frontend; Vercel's managed build pipeline is the more reliable mechanism for that half of the job.
 - **Backend deploy, the gap**: there is no CI/CD step that deploys the backend. `backend/scripts/deploy.sh` is run by hand (see [Deployed environments](#deployed-environments)). A Workload Identity Federation based GitHub Actions job that runs the same script on a push touching `backend/**` is a natural next step and is not yet built; naming this here rather than leaving it implicit is the point of this section.
 
 ## Demo script (about four minutes)
@@ -781,7 +896,7 @@ Step 9 needs a CRM login for the receiving facility. See [Known limitations](#kn
 
 ## Testing and evaluation
 
-Current counts at the time of writing (13 Nov 2026): 392 backend tests and 271 frontend tests, both fully passing with `DATA_SOURCE=seed`.
+Current counts at the time of writing (28 Nov 2026): 452 backend tests and 278 frontend tests, both fully passing with `DATA_SOURCE=seed`.
 
 ```bash
 # backend (from backend/, venv active)
@@ -791,7 +906,7 @@ python -m pytest -q                          # 384 tests; DATA_SOURCE=seed is th
 # frontend (from frontend/, stop any dev server first)
 npm run lint
 npm run typecheck
-npm run test                                 # vitest, 271 tests
+npm run test                                 # vitest, 278 tests
 npm run build
 npm run gen:api                              # regenerate OpenAPI types from a running backend
 ```
@@ -844,7 +959,7 @@ The prototype's own numbers describe 40 facilities on simulated data. To estimat
 baseline stock-out days / year = facilities × tracer medicines × 365 × (1 − availability)
 ```
 
-with 38,241 facilities (31,882 PHCs + 6,359 CHCs, MoHFW HDI 2022-23), 7 tracer medicines (the prototype's own catalogue), and a baseline availability of 72.2% (PMC8654139), giving a baseline of **2.72 crore stock-out facility-medicine-days a year**.
+with 38,241 facilities (31,882 PHCs + 6,359 CHCs, MoHFW HDI 2022-23), 7 tracer medicines (the 7 acute medicines in the prototype's catalogue), and a baseline availability of 72.2% (PMC8654139), giving a baseline of **2.72 crore stock-out facility-medicine-days a year**.
 
 | Scenario | Cut in stock-out days | Days avoided a year | Availability after |
 |---|---|---|---|

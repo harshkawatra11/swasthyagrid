@@ -55,3 +55,21 @@ frontend/playwright-report/
 # Demo video pipeline and media, not core to the technical repo
 demo-video/
 brag-output*/
+
+# local only (restored from stash, not for commit)
+# demo video media
+demo-video/**/node_modules/
+demo-video/vo/raw/
+demo-video/vo/clean/
+demo-video/vo/*.json
+demo-video/capture/state.json
+demo-video/capture/raw/
+demo-video/capture/clips/
+demo-video/motion/**/renders/
+demo-video/motion/out/
+demo-video/audio/
+demo-video/remotion/public/
+demo-video/remotion/out/
+demo-video/remotion/src/timeline.json
+demo-video/out/
+brag-output*/

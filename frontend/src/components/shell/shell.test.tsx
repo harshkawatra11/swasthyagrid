@@ -96,7 +96,7 @@ describe("sidebar active state", () => {
 
   it("lists every sidebar route of the plan", () => {
     expect(navItems.map((n) => n.href)).toEqual([
-      "/command", "/voice", "/recommendations", "/districts",
+      "/command", "/voice", "/register", "/recommendations", "/districts",
       "/supply", "/supply/fleet", "/supply/drivers",
       "/inventory", "/footfall", "/beds", "/doctors", "/diagnostics", "/analytics",
     ]);

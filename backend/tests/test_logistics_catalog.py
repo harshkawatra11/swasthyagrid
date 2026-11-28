@@ -52,8 +52,8 @@ def test_seed_has_new_district_fields_and_no_removed_duplicates():
 def test_stock_rows_unique_per_facility_and_medicine():
     committed = json.loads(SEED.read_text(encoding="utf-8"))
     keys = [(m["facility_id"], m["medicine_name"]) for m in committed["medicine_stock"]]
-    assert len(keys) == 79
-    assert len(set(keys)) == 79
+    assert len(keys) == 279
+    assert len(set(keys)) == 279
 
 
 def test_risk_mix_unchanged():

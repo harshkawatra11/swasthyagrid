@@ -160,6 +160,7 @@ class TtsStream:
         self._conn: Any = None
         self._turn: _Turn | None = None
         self.closed = False
+        self.on_failure: Callable[[Exception], None] | None = None
 
     async def _default_connect(self) -> Any:
         return await websockets.connect(self.ws_url, additional_headers={"X-API-Key-ID": self.api_key}, max_size=None)
@@ -318,8 +319,10 @@ class TtsStream:
                 api_key=self.api_key, text=sentence, voice=self.voice_for(turn.language), model=self.model,
                 language=turn.language, sample_rate=self.sample_rate, speed=self.speed, url=self.rest_url,
             )
-        except Exception:
+        except Exception as exc:
             logger.exception("REST TTS failed for a sentence")
+            if self.on_failure is not None:
+                self.on_failure(exc)
             return
         chunk = AudioChunk(result.wav_base64, "wav", result.sample_rate_hz, turn.seq)
         turn.seq += 1

@@ -7,6 +7,7 @@ from app.api.deps import (
     get_logistics_service,
     get_recommendation_service,
 )
+from app.api.v1 import register
 from app.impact.model import compute as compute_impact_model
 from app.logistics.service import LogisticsService
 from app.schemas.insights import FacilityProfile
@@ -23,6 +24,7 @@ from app.services.insights_service import InsightsService
 from app.services.recommendation_service import RecommendationService
 
 router = APIRouter(prefix="/api/v1", tags=["district"])
+router.include_router(register.router)
 
 
 @router.get("/districts")

@@ -322,3 +322,52 @@ def test_router_configured_and_primary_label():
     empty = LlmRouter([])
     assert empty.configured is False
     assert empty.primary_label is None
+
+
+# ------------------------------------------------------------------ Sarvam, the third provider
+
+
+def test_build_providers_orders_evon_gemini_sarvam():
+    s = _settings(evon_base_url="http://localhost:8000/v1", gemini_api_key="k", sarvam_api_key="s")
+    providers = build_providers(s)
+    assert [p.name for p in providers] == ["evon", "gemini", "sarvam"]
+    sarvam = providers[2]
+    assert sarvam.label == "Sarvam 105B (fallback)"
+    assert sarvam.url == "https://api.sarvam.ai/v1/chat/completions"
+    assert sarvam.headers()["api-subscription-key"] == "s"
+    assert "authorization" not in sarvam.headers()
+    assert sarvam.extra_body == {"reasoning_effort": None}
+
+
+def test_llm_primary_swaps_only_the_first_two():
+    s = _settings(
+        evon_base_url="http://localhost:8000/v1", gemini_api_key="k", sarvam_api_key="s", llm_primary="gemini"
+    )
+    assert [p.name for p in build_providers(s)] == ["gemini", "evon", "sarvam"]
+
+
+def test_sarvam_alone_is_enough():
+    assert [p.name for p in build_providers(_settings(sarvam_api_key="s"))] == ["sarvam"]
+
+
+async def test_router_fails_over_to_sarvam_over_http(monkeypatch):
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.host)
+        if request.url.host != "api.sarvam.ai":
+            return httpx.Response(429, text="quota")
+        assert request.headers["api-subscription-key"] == "s"
+        assert json.loads(request.content)["reasoning_effort"] is None
+        return httpx.Response(200, content=_sse([_delta_chunk(content="namaste"), "[DONE]"]))
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(
+        llm_client.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler))
+    )
+    s = _settings(evon_base_url="http://evon.test/v1", gemini_api_key="k", sarvam_api_key="s")
+    router = LlmRouter(build_providers(s))
+    deltas = [d.content async for d in router.stream_chat(messages=[])]
+    assert deltas == ["namaste"]
+    assert seen == ["evon.test", "generativelanguage.googleapis.com", "api.sarvam.ai"]
+    assert router.last_label == "Sarvam 105B (fallback)"

@@ -64,6 +64,11 @@ const SHORT: Record<string, string> = {
   Oxytocin: "OXY",
   "Adrenaline (Epinephrine)": "ADR",
   "Tetanus Toxoid (TT)": "TT",
+  "Amlodipine 5 mg": "AML",
+  "Telmisartan 40 mg": "TEL",
+  "Metformin 500 mg": "MET",
+  "Glimepiride 1 mg": "GLM",
+  "Atorvastatin 10 mg": "ATV",
 };
 
 /** Initials shown inside a loaded cell. */

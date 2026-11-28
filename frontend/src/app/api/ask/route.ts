@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
+// API_BASE is the server-side address (in Docker Compose the browser and this server
+// reach the backend by different names).
+const API_BASE = process.env.API_BASE || process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8080";
 
 const FALLBACK_MESSAGE =
   "Ask SwasthyaGrid is unavailable right now: the backend at " +

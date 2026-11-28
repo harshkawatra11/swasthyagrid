@@ -10,7 +10,7 @@ emit reasoning traces inline) and a provider-tagged HTTP error for the router's 
 
 import json
 import re
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -19,7 +19,7 @@ import httpx
 
 @dataclass(frozen=True)
 class LlmProvider:
-    name: str  # "evon" | "gemini"
+    name: str  # "evon" | "gemini" | "sarvam"
     label: str  # shown in the UI, e.g. "Gnani Evon v3.3"
     base_url: str  # ".../v1" or ".../v1beta/openai"
     model: str
@@ -27,6 +27,8 @@ class LlmProvider:
     extra_body: dict[str, Any] = field(default_factory=dict)
     connect_timeout: float = 5.0
     max_tokens_floor: int = 0  # Gemini counts thinking tokens against max_tokens
+    auth_header: str = "authorization"  # Sarvam wants "api-subscription-key"
+    token_fn: Callable[[], str] | None = None  # Bedrock: short-term key minted per call (cached)
 
     @property
     def url(self) -> str:
@@ -34,8 +36,10 @@ class LlmProvider:
 
     def headers(self) -> dict[str, str]:
         h = {"content-type": "application/json"}
-        if self.api_key:
-            h["authorization"] = f"Bearer {self.api_key}"
+        key = self.token_fn() if self.token_fn else self.api_key
+        if key:
+            bearer = self.auth_header == "authorization"
+            h[self.auth_header] = f"Bearer {key}" if bearer else key
         return h
 
 
@@ -66,7 +70,7 @@ class ChatDelta:
     finish_reason: str | None = None
 
 
-_THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
+_THINK = re.compile(r"<(think|reasoning)>.*?</\1>", re.DOTALL)
 
 
 def strip_think(text: str | None) -> str:
@@ -74,11 +78,10 @@ def strip_think(text: str | None) -> str:
 
 
 class ThinkFilter:
-    """Drops <think>...</think> from streamed text even when a tag is split across chunks."""
+    """Drops <think>...</think> (or <reasoning>...</reasoning>) from streamed text even when a tag is split across chunks."""
 
-    OPEN, CLOSE = "<think>", "</think>"
-
-    def __init__(self) -> None:
+    def __init__(self, tag: str = "think") -> None:
+        self.OPEN, self.CLOSE = f"<{tag}>", f"</{tag}>"
         self._buf = ""
         self._inside = False
 
@@ -114,6 +117,25 @@ class ThinkFilter:
         rest = "" if self._inside else self._buf
         self._buf = ""
         return rest
+
+
+class _ChainFilter:
+    def __init__(self, *filters: "ThinkFilter") -> None:
+        self.filters = filters
+
+    def feed(self, text: str) -> str:
+        for f in self.filters:
+            text = f.feed(text)
+        return text
+
+    def flush(self) -> str:
+        out = ""
+        for i, f in enumerate(self.filters):
+            chunk = f.flush()
+            for g in self.filters[i + 1 :]:
+                chunk = g.feed(chunk)
+            out += chunk
+        return out
 
 
 @dataclass
@@ -245,12 +267,14 @@ def chat_completion_sync(
     *,
     provider: LlmProvider,
     messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]] | None = None,
+    tool_choice: str = "auto",
     max_tokens: int = 400,
     temperature: float = 0.3,
     timeout: float = 20.0,
 ) -> ChatResult:
-    """Synchronous non-streaming call, for the briefing service (runs outside asyncio)."""
-    body = _body(provider, messages, tools=None, tool_choice="auto", max_tokens=max_tokens, temperature=temperature, stream=False)
+    """Synchronous non-streaming call, for the briefing service and the typed Ask agent (runs outside asyncio)."""
+    body = _body(provider, messages, tools=tools, tool_choice=tool_choice, max_tokens=max_tokens, temperature=temperature, stream=False)
     with httpx.Client(timeout=httpx.Timeout(timeout, connect=provider.connect_timeout)) as http:
         res = http.post(provider.url, headers=provider.headers(), json=body)
     if res.status_code != 200:
@@ -282,7 +306,7 @@ async def stream_chat(
     """
     body = _body(provider, messages, tools=tools, tool_choice=tool_choice, max_tokens=max_tokens, temperature=temperature, stream=True)
     headers = provider.headers()
-    think = ThinkFilter()
+    think = _ChainFilter(ThinkFilter("think"), ThinkFilter("reasoning"))
     own = client is None
     http = client or httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=provider.connect_timeout))
     try:

@@ -10,3 +10,5 @@ websockets>=13.0
 sse-starlette>=3,<4
 rapidfuzz>=3.9
 pyyaml>=6
+boto3>=1.35
+aws-bedrock-token-generator>=1.1

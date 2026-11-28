@@ -36,7 +36,10 @@ EMERGENCY_MEDICINES = frozenset(
     }
 )
 _MEDICINE_ALIASES = {"arv": "Anti-Rabies Vaccine (ARV)", "asv": "Anti-Snake Venom (ASV)",
-                     "tt": "Tetanus Toxoid (TT)", "ors": "ORS", "epinephrine": "Adrenaline (Epinephrine)"}  # fmt: skip
+                     "tt": "Tetanus Toxoid (TT)", "ors": "ORS", "epinephrine": "Adrenaline (Epinephrine)",
+                     "amlodipine": "Amlodipine 5 mg", "telmisartan": "Telmisartan 40 mg",
+                     "metformin": "Metformin 500 mg", "glimepiride": "Glimepiride 1 mg",
+                     "atorvastatin": "Atorvastatin 10 mg"}  # fmt: skip
 _PRIORITY_ORDER = {"critical": 0, "high": 1, "normal": 2}
 _ALL_WORDS = {"", "all", "state", "rajasthan", "everything", "none", "null", "all districts"}
 _SHIPMENT_ID_RE = re.compile(r"^\s*SHP-?\s*\d+\s*$", re.IGNORECASE)

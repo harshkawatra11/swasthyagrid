@@ -68,6 +68,8 @@ async def test_turn_end_metrics_use_the_end_of_speech_clock(monkeypatch):
         "totalMs": 1000,
         "tools": [],
         "llm": session.llm.last_label,
+        "stt_provider": None,  # typed turn: no speech provider involved
+        "tts_provider": None,
     }
 
 

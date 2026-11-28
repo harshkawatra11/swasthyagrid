@@ -113,7 +113,7 @@ async def test_interruption_mid_answer(monkeypatch):
     await session.handle_typed_text("Tell me something long")
     turn = session.turns.current
     for _ in range(100):
-        if frames.of("reply_delta"):
+        if tts.said:  # the sentence has reached TTS (reply_delta is sent just before that)
             break
         await asyncio.sleep(0.01)
     assert frames.of("reply_delta")

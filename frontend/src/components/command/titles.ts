@@ -364,6 +364,7 @@ export function briefingLabel(b: Briefing | null | undefined): string {
   if (b.model === "template") return "Automatic summary";
   if (b.model?.startsWith("gnani-evon")) return "AI briefing · Gnani Evon v3.3";
   if (b.model?.startsWith("gemini")) return "AI briefing · Gemini";
+  if (b.model?.startsWith("sarvam")) return "AI briefing · Sarvam 105B";
   return "AI briefing";
 }
 

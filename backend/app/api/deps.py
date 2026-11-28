@@ -7,6 +7,7 @@ from app.core.config import get_settings
 from app.llm.router import LlmRouter, build_router
 from app.logistics.service import LogisticsService, build_logistics_service
 from app.logistics.stream import StreamHub
+from app.register.service import RegisterService
 from app.repositories.district_repository import get_district_repository
 from app.services.district_service import DistrictService
 from app.services.forecast_service import ForecastService
@@ -34,9 +35,16 @@ def _world() -> tuple[RecommendationService, LogisticsService]:
 
 
 @lru_cache
-def get_recommendation_service() -> RecommendationService:
+def _default_recommendation_service() -> RecommendationService:
     get_logistics_service()  # boots the world so the drafts and the sim clock are bound
     return _world()[0]
+
+
+def get_recommendation_service(request: Request = None) -> RecommendationService:
+    """A visitor's private demo replay has its own recommendations, so approvals reach its shipments."""
+    if request is not None and request.query_params.get("demo_session"):
+        return get_logistics_service(request).recs
+    return _default_recommendation_service()
 
 
 @lru_cache
@@ -81,6 +89,12 @@ def get_llm_router() -> LlmRouter:
     """Shared across every voice session and the briefing service so a failed
     provider's cooldown (app.llm.router.LlmRouter) is not re-learned per session."""
     return build_router(get_settings())
+
+
+@lru_cache
+def get_register_service() -> RegisterService:
+    """Writes to the operational world, which the Command Centre reads."""
+    return RegisterService(get_forecast_service(), _default_logistics_service, get_llm_router())
 
 
 @lru_cache

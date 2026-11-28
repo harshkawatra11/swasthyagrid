@@ -12,6 +12,7 @@ os.environ.update(
         "LOGISTICS_TICK": "false",
         "GEMINI_API_KEY": "",
         "GNANI_API_KEY": "",
+        "SARVAM_API_KEY": "",
         "EVON_BASE_URL": "",
         "LOGISTICS_SERVICE_TOKEN": "test-token",
         "LOGISTICS_STATE_PATH": str(Path(tempfile.mkdtemp()) / "state.json"),
@@ -36,5 +37,8 @@ def _reset_caches():
                 fn.cache_clear()
 
     clear()
+    from app.voice.providers import shared_health
+
+    shared_health.reset()
     yield
     clear()

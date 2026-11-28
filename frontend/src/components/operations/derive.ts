@@ -44,6 +44,11 @@ export const MEDICINE_META: Record<string, { emergency: boolean; cold_chain: boo
   Oxytocin: { emergency: true, cold_chain: true, unit: "ampoule" },
   "Tetanus Toxoid (TT)": { emergency: true, cold_chain: true, unit: "dose" },
   "Adrenaline (Epinephrine)": { emergency: true, cold_chain: false, unit: "ampoule" },
+  "Amlodipine 5 mg": { emergency: false, cold_chain: false, unit: "strip of 10 tablets" },
+  "Telmisartan 40 mg": { emergency: false, cold_chain: false, unit: "strip of 10 tablets" },
+  "Metformin 500 mg": { emergency: false, cold_chain: false, unit: "strip of 10 tablets" },
+  "Glimepiride 1 mg": { emergency: false, cold_chain: false, unit: "strip of 10 tablets" },
+  "Atorvastatin 10 mg": { emergency: false, cold_chain: false, unit: "strip of 10 tablets" },
 };
 
 export type FacRef = { id: string; name: string; districtId: string; type: string; beds: number; risk: string };

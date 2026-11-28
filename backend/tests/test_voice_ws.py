@@ -87,7 +87,7 @@ def test_voice_ws_grounds_a_turn_in_real_tool_data(monkeypatch):
     with (
         # Never open a real STT or TTS socket in a unit test, even against a fake key.
         patch("app.voice.session.gnani_stt.open_stt_socket", new=AsyncMock(side_effect=RuntimeError("no live STT in tests"))),
-        patch("app.voice.session.TtsStream", new=lambda **_kw: fake_tts),
+        patch("app.voice.providers.gnani_tts.TtsStream", new=lambda **_kw: fake_tts),
         client.websocket_connect("/ws/voice") as ws,
     ):
         ws.send_json(HELLO)

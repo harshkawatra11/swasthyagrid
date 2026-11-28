@@ -21,7 +21,9 @@ def filler_text(language: str) -> str:
     return FILLER_TEXT.get(language, FILLER_TEXT["hi-IN"])
 
 
-async def get_filler(*, api_key: str, voice: str, model: str, language: str) -> gnani_tts.WavSynthesis:
+async def get_filler(
+    *, api_key: str, voice: str, model: str, language: str, synth=None
+) -> gnani_tts.WavSynthesis:
     """Return the filler WAV for this voice and language, synthesizing it once."""
     language = "hi-IN" if language == "auto" else language
     key = (voice, language)
@@ -30,7 +32,7 @@ async def get_filler(*, api_key: str, voice: str, model: str, language: str) -> 
     lock = _locks.setdefault(key, asyncio.Lock())
     async with lock:
         if key not in _cache:
-            _cache[key] = await gnani_tts.synthesize(
+            _cache[key] = await (synth or gnani_tts.synthesize)(
                 api_key=api_key,
                 text=filler_text(language),
                 voice=voice,

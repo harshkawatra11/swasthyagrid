@@ -53,12 +53,63 @@ export type FactCard =
       queued?: number | null;
     };
 
+/* ---------- voice stock register ---------- */
+
+export interface RegisterLine {
+  medicine_name: string | null;
+  received: number;
+  issued: number;
+  wasted: number;
+  unit: string;
+  raw_span: string;
+  confidence: number;
+  note: string | null;
+  before: number | null;
+  after: number | null;
+}
+
+export interface RegisterDraft {
+  draft_id: string;
+  facility_id: string;
+  facility_name: string;
+  lines: RegisterLine[];
+  transcript: string;
+  language: string;
+  parser: string;
+  read_back: string[];
+}
+
+export interface CommittedLine {
+  medicine_name: string;
+  received: number;
+  issued: number;
+  wasted: number;
+  before: number;
+  after: number;
+  days_before: number | null;
+  days_after: number | null;
+}
+
+export interface CommitResult {
+  draft_id: string;
+  facility_id: string;
+  facility_name: string;
+  lines: CommittedLine[];
+  skipped: string[];
+  risk_before: string;
+  risk_after: string;
+  committed_at: string;
+  already_committed: boolean;
+}
+
 export interface TurnMetrics {
   finalToFirstTokenMs?: number | null;
   finalToFirstAudioMs?: number | null;
   totalMs?: number | null;
   tools?: string[];
   llm?: string | null;
+  stt_provider?: string | null;
+  tts_provider?: string | null;
 }
 
 export interface VoiceStack {
@@ -75,8 +126,12 @@ export type ServerFrame =
       ttsMode?: "ws" | "rest";
       protocol?: number;
       speaker?: string;
+      speechKeySet?: boolean;
       stack?: VoiceStack;
     }
+  | { t: "register_draft"; turnId: string; draft: RegisterDraft }
+  | { t: "register_committed"; turnId: string; result: CommitResult }
+  | { t: "register_discarded"; turnId: string }
   | { t: "vad"; state: "start" | "end" }
   | { t: "partial"; text: string }
   | { t: "final"; text: string; turnId: string; language?: string; clientTurnId?: string }
@@ -98,7 +153,16 @@ export type ServerFrame =
   | { t: "error"; message: string; fatal?: boolean; code?: string };
 
 export type ClientFrame =
-  | { t: "hello"; language: VoiceLanguage; scope: string | null; mode: VoiceMode; protocol: 2 }
+  | {
+      t: "hello";
+      language: VoiceLanguage;
+      scope: string | null;
+      mode: VoiceMode | "register";
+      protocol: 2;
+      facility_id?: string;
+    }
+  | { t: "register_lines"; draft_id: string; lines: RegisterLine[] }
+  | { t: "register_discard"; draft_id: string }
   | { t: "audio"; b64: string }
   | { t: "text"; body: string; clientTurnId: string }
   | { t: "context"; scope: string | null; facilityId?: string | null }

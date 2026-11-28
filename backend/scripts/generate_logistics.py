@@ -145,6 +145,8 @@ def build_warehouse_stock(rng: random.Random, seed: dict, warehouses: list[dict]
             continue
         fids = {f["id"] for f in seed["facilities"] if f["district_id"] == w["district_id"]}
         for name, m in catalog.items():
+            if m.get("chronic"):
+                continue  # added after all random draws, see add_chronic_warehouse_stock
             total = sum(
                 s["avg_daily_consumption"]
                 for s in seed["medicine_stock"]
@@ -153,7 +155,9 @@ def build_warehouse_stock(rng: random.Random, seed: dict, warehouses: list[dict]
             units = round(30 * total) if total else 40 * m["base_daily_consumption"]
             ddw_totals[name] = ddw_totals.get(name, 0) + units
             rows.append({"warehouse_id": w["id"], "medicine_name": name, "units": units})
-    for name in catalog:
+    for name, m in catalog.items():
+        if m.get("chronic"):
+            continue
         rows.append({"warehouse_id": CENTRAL_ID, "medicine_name": name, "units": 5 * ddw_totals[name]})
 
     ddw_rows = [i for i, r in enumerate(rows) if r["warehouse_id"] != CENTRAL_ID]
@@ -269,6 +273,31 @@ def build_master(seed: dict) -> dict:
     }
 
 
+def add_chronic_warehouse_stock(seed: dict, master: dict) -> None:
+    """Chronic medicine stock, appended after every random draw so existing rows never change."""
+    chronic = [(name, m) for name, m in medicines().items() if m.get("chronic")]
+    district_of = {f["id"]: f["district_id"] for f in seed["facilities"]}
+    ddws = [w for w in master["warehouses"] if w["type"] == "district"]
+    for k, (name, m) in enumerate(chronic, start=1):
+        total = 0
+        for w in ddws:
+            use = sum(
+                r["avg_daily_consumption"]
+                for r in seed["medicine_stock"]
+                if r["medicine_name"] == name and district_of[r["facility_id"]] == w["district_id"]
+            )
+            units = 45 * max(use, m["base_daily_consumption"])
+            total += units
+            master["warehouse_stock"].append(
+                {"warehouse_id": w["id"], "medicine_name": name, "units": units,
+                 "batch_no": f"BC{k:02d}{w['id'][-4:].upper()}", "expiry_date": "2028-06-30"}
+            )
+        master["warehouse_stock"].append(
+            {"warehouse_id": CENTRAL_ID, "medicine_name": name, "units": 5 * total,
+             "batch_no": f"BC{k:02d}CENT", "expiry_date": "2028-06-30"}
+        )
+
+
 # ---------------------------------------------------------------- history
 
 
@@ -317,7 +346,8 @@ def build_history(seed: dict, master: dict, routes: dict) -> list[dict]:
     for d in master["drivers"]:
         drivers_by_wh.setdefault(d["home_warehouse_id"], []).append(d)
 
-    med_names = list(catalog)
+    # History covers the acute medicines only, so its random draws never change.
+    med_names = [name for name, m in catalog.items() if not m.get("chronic")]
     rows: list[dict] = []
 
     def make_shipment(day: datetime, district_id: str, origin: str, dest: str, items: list[dict], kind: str) -> None:
@@ -416,6 +446,7 @@ def build_history(seed: dict, master: dict, routes: dict) -> list[dict]:
 def main() -> None:
     seed = load_districts()
     master = build_master(seed)
+    add_chronic_warehouse_stock(seed, master)
     assert len(master["warehouses"]) == 6
     assert len(master["vehicles"]) == 31
     assert len(master["drivers"]) == 40

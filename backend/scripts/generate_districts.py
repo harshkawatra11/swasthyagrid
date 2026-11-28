@@ -46,6 +46,17 @@ BASE_DAILY_CONSUMPTION = {
     "Tetanus Toxoid (TT)": 7,
 }
 
+# Chronic (NCD) medicines are appended after every existing random draw, with their own RNG, so the
+# acute rows above never change. Cover is 14.5 to 45 days: tracked daily, not a shortage in the seed.
+CHRONIC_CATALOG = {
+    "Amlodipine 5 mg": 12,
+    "Telmisartan 40 mg": 8,
+    "Metformin 500 mg": 14,
+    "Glimepiride 1 mg": 6,
+    "Atorvastatin 10 mg": 6,
+}
+CHRONIC_SEED = 20261127
+
 DOCTOR_NAMES = [
     "Dr. Kavita Sharma", "Dr. Rajesh Meena", "Dr. Priya Chundawat", "Dr. Sanjay Bishnoi",
     "Dr. Anjali Rathore", "Dr. Vikram Solanki", "Dr. Neha Gurjar", "Dr. Mohit Jangid",
@@ -292,6 +303,24 @@ def generate_district(district: dict) -> dict:
     }
 
 
+def add_chronic_stock(data: dict) -> None:
+    rng = random.Random(CHRONIC_SEED)
+    for fac in sorted(data["facilities"], key=lambda f: f["id"]):
+        scale = 1.5 if fac.get("type") == "CHC" else 1.0
+        for med, base in CHRONIC_CATALOG.items():
+            consumption = max(1, round(base * scale * rng.uniform(0.7, 1.3)))
+            units = round(consumption * rng.uniform(14.5, 45.0))
+            data["medicine_stock"].append(
+                {
+                    "facility_id": fac["id"],
+                    "medicine_name": med,
+                    "units_remaining": units,
+                    "avg_daily_consumption": consumption,
+                    "reorder_threshold_days": 5,
+                }
+            )
+
+
 def main() -> None:
     original = load_original()
     jaipur_facilities = [{**f, "district_id": original["district"]["id"]} for f in original["facilities"]]
@@ -336,6 +365,8 @@ def main() -> None:
     assert n_facilities == 40, f"expected 40 facilities, got {n_facilities}"
     ids = [f["id"] for f in out["facilities"]]
     assert len(ids) == len(set(ids)), "duplicate facility id generated"
+
+    add_chronic_stock(out)
 
     with open(NEW_SEED_PATH, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)

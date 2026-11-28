@@ -21,7 +21,7 @@ def test_recommendations_can_be_filtered_to_pending():
 def test_ask_reports_unconfigured_without_key():
     res = client.post("/api/v1/ask", json={"message": "hello"})
     assert res.status_code == 503
-    assert "is not configured" in res.text
+    assert "No language model is configured" in res.text
 
 
 def test_ask_answers_when_agent_is_available(monkeypatch):

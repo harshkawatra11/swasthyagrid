@@ -16,7 +16,7 @@ def test_ask_without_api_key(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "")
     response = client.post("/api/v1/ask", json={"message": "hello"})
     assert response.status_code == 503
-    assert "is not configured" in response.text
+    assert "No language model is configured" in response.text
     print("test_ask_without_api_key: passed")
 
 def test_security_headers():

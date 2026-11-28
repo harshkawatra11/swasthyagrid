@@ -1,8 +1,10 @@
 """The voice control room WebSocket: one connection per call, one VoiceSession.
 
-Client frames: hello (language, scope, mode, protocol) | audio (b64) |
+Client frames: hello (language, scope, mode, protocol, facility_id) | audio (b64) |
 text (body, clientTurnId) | context (scope, facilityId) | ptt (state) |
-interrupt | bye.
+register_lines (draft_id, lines) |
+register_discard (draft_id) | interrupt | bye.
+mode "register" with a facility_id turns each utterance into a stock register draft.
 Server frames: ready | vad | partial | final | thinking | tool |
 reply_delta | reply | audio | interrupted | turn_end | error. Only protocol 2
 is served; a `hello` without `protocol: 2` gets a fatal `error` frame.
@@ -24,6 +26,7 @@ from app.api.deps import (
     get_recommendation_service,
 )
 from app.core.config import Settings, get_settings
+from app.register.models import RegisterLine
 from app.services.district_service import DistrictService
 from app.services.forecast_service import ForecastService
 from app.services.recommendation_service import RecommendationService
@@ -102,6 +105,7 @@ async def voice_ws(
                     language=frame.get("language", "auto"),
                     scope=frame.get("scope"),
                     mode=frame.get("mode", "handsfree"),
+                    facility_id=frame.get("facility_id"),
                 )
             elif kind == "audio":
                 await session.handle_audio_chunk(frame.get("b64", ""))
@@ -109,6 +113,14 @@ async def voice_ws(
                 await session.handle_typed_text(
                     frame.get("body", ""), frame.get("clientTurnId")
                 )
+            elif kind == "register_lines":
+                try:
+                    lines = [RegisterLine.model_validate(x) for x in frame.get("lines") or []]
+                except ValueError:
+                    continue
+                session.update_register_draft(str(frame.get("draft_id", "")), lines)
+            elif kind == "register_discard":
+                session.discard_register_draft(str(frame.get("draft_id", "")))
             elif kind == "context":
                 await session.handle_context(frame)
             elif kind == "ptt":

@@ -31,8 +31,18 @@ class Settings(BaseSettings):
     gnani_tts_sample_rate: int = 24000
     gnani_tts_speed: float = 1.0
 
+    # Sarvam AI: speech and LLM fallback (see app.voice.providers and app.llm.router).
+    sarvam_api_key: str | None = None
+    sarvam_chat_base_url: str = "https://api.sarvam.ai/v1"
+    sarvam_chat_model: str = "sarvam-105b-conversations"
+    sarvam_stt_model: str = "saaras:v3-realtime"
+    sarvam_tts_model: str = "bulbul:v3"
+    sarvam_speaker: str = "simran"
+    sarvam_tts_mode: str = "ws"  # "ws" or "rest"
+    voice_language: str = "auto"
+
     # LLM router (OpenAI-compatible). Evon is primary whenever EVON_BASE_URL is set.
-    llm_primary: str = "evon"  # "evon" | "gemini"
+    llm_primary: str = "evon"  # "evon" | "gemini" | "bedrock"
     llm_stream_with_tools: bool = True
     evon_base_url: str | None = None  # e.g. http://localhost:8000/v1 or an HF Endpoint /v1
     evon_api_key: str | None = None  # HF token for an Inference Endpoint; empty for local vLLM
@@ -42,6 +52,17 @@ class Settings(BaseSettings):
     gemini_reasoning_effort: str | None = "minimal"  # lowest value Gemini accepts; "none" 400s (probed live)
 
     frontend_origins: list[str] = []  # deployed frontends; JSON list in env
+
+    # AWS (Campus to Cloud build). All optional: with none of these set the app behaves exactly as before.
+    aws_region: str = "ap-southeast-2"
+    bedrock_enabled: bool = False
+    bedrock_base_url: str = "https://bedrock-mantle.ap-southeast-2.api.aws/v1"  # OpenAI-compatible Chat Completions
+    bedrock_model: str = "openai.gpt-oss-120b"
+    bedrock_api_key: str | None = None  # long-term key; empty means short-term keys minted from the instance role
+    bedrock_reasoning_effort: str | None = "low"
+    state_s3_bucket: str | None = None  # mirror the logistics state file to S3 so a rebuilt instance resumes
+    state_s3_prefix: str = "logistics/"
+    state_s3_min_interval_s: float = 30.0
 
     data_source: str = "auto"  # auto | seed | firestore
     firebase_service_account: str | None = None  # base64 or raw JSON

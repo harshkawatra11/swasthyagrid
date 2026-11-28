@@ -378,6 +378,216 @@
       "units": 14550,
       "batch_no": "B260441",
       "expiry_date": "2028-09-02"
+    },
+    {
+      "warehouse_id": "ddw_jaipur_rural",
+      "medicine_name": "Amlodipine 5 mg",
+      "units": 4320,
+      "batch_no": "BC01URAL",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_alwar",
+      "medicine_name": "Amlodipine 5 mg",
+      "units": 4365,
+      "batch_no": "BC01LWAR",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_bikaner",
+      "medicine_name": "Amlodipine 5 mg",
+      "units": 4950,
+      "batch_no": "BC01ANER",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_udaipur",
+      "medicine_name": "Amlodipine 5 mg",
+      "units": 4365,
+      "batch_no": "BC01IPUR",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_kota",
+      "medicine_name": "Amlodipine 5 mg",
+      "units": 4905,
+      "batch_no": "BC01KOTA",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "wh_central",
+      "medicine_name": "Amlodipine 5 mg",
+      "units": 114525,
+      "batch_no": "BC01CENT",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_jaipur_rural",
+      "medicine_name": "Telmisartan 40 mg",
+      "units": 3015,
+      "batch_no": "BC02URAL",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_alwar",
+      "medicine_name": "Telmisartan 40 mg",
+      "units": 3555,
+      "batch_no": "BC02LWAR",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_bikaner",
+      "medicine_name": "Telmisartan 40 mg",
+      "units": 3330,
+      "batch_no": "BC02ANER",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_udaipur",
+      "medicine_name": "Telmisartan 40 mg",
+      "units": 3375,
+      "batch_no": "BC02IPUR",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_kota",
+      "medicine_name": "Telmisartan 40 mg",
+      "units": 3375,
+      "batch_no": "BC02KOTA",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "wh_central",
+      "medicine_name": "Telmisartan 40 mg",
+      "units": 83250,
+      "batch_no": "BC02CENT",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_jaipur_rural",
+      "medicine_name": "Metformin 500 mg",
+      "units": 5895,
+      "batch_no": "BC03URAL",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_alwar",
+      "medicine_name": "Metformin 500 mg",
+      "units": 5310,
+      "batch_no": "BC03LWAR",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_bikaner",
+      "medicine_name": "Metformin 500 mg",
+      "units": 5265,
+      "batch_no": "BC03ANER",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_udaipur",
+      "medicine_name": "Metformin 500 mg",
+      "units": 5985,
+      "batch_no": "BC03IPUR",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_kota",
+      "medicine_name": "Metformin 500 mg",
+      "units": 5220,
+      "batch_no": "BC03KOTA",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "wh_central",
+      "medicine_name": "Metformin 500 mg",
+      "units": 138375,
+      "batch_no": "BC03CENT",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_jaipur_rural",
+      "medicine_name": "Glimepiride 1 mg",
+      "units": 2790,
+      "batch_no": "BC04URAL",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_alwar",
+      "medicine_name": "Glimepiride 1 mg",
+      "units": 2385,
+      "batch_no": "BC04LWAR",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_bikaner",
+      "medicine_name": "Glimepiride 1 mg",
+      "units": 2610,
+      "batch_no": "BC04ANER",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_udaipur",
+      "medicine_name": "Glimepiride 1 mg",
+      "units": 2520,
+      "batch_no": "BC04IPUR",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_kota",
+      "medicine_name": "Glimepiride 1 mg",
+      "units": 2295,
+      "batch_no": "BC04KOTA",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "wh_central",
+      "medicine_name": "Glimepiride 1 mg",
+      "units": 63000,
+      "batch_no": "BC04CENT",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_jaipur_rural",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units": 2385,
+      "batch_no": "BC05URAL",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_alwar",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units": 2385,
+      "batch_no": "BC05LWAR",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_bikaner",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units": 2610,
+      "batch_no": "BC05ANER",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_udaipur",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units": 2340,
+      "batch_no": "BC05IPUR",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "ddw_kota",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units": 2610,
+      "batch_no": "BC05KOTA",
+      "expiry_date": "2028-06-30"
+    },
+    {
+      "warehouse_id": "wh_central",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units": 61650,
+      "batch_no": "BC05CENT",
+      "expiry_date": "2028-06-30"
     }
   ],
   "vehicle_classes": [

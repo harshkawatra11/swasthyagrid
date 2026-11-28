@@ -42,6 +42,8 @@ MAX_RECONNECTS = 3
 RECONNECT_DELAY_S = 0.3
 
 OnEvent = Callable[[dict[str, Any]], Awaitable[None]]
+# Returns True when the caller took over (provider failover), so no reconnect is needed.
+OnDrop = Callable[[], Awaitable[bool]]
 Connect = Callable[[str, dict[str, str]], Awaitable[ClientConnection]]
 
 
@@ -147,8 +149,10 @@ class SttHandle:
         max_reconnects: int = MAX_RECONNECTS,
         reconnect_delay: float = RECONNECT_DELAY_S,
         preroll_frames: int = PREROLL_FRAMES,
+        on_drop: OnDrop | None = None,
     ):
         self._url = url
+        self._on_drop = on_drop
         self._headers = headers
         self._on_event = on_event
         self._connect = connect
@@ -232,6 +236,8 @@ class SttHandle:
         except Exception:
             logger.exception("Gnani STT receive loop failed")
         if not self._closed:
+            if self._on_drop is not None and await self._on_drop():
+                return
             self._begin_reconnect(conn)
 
     def _begin_reconnect(self, dead: ClientConnection) -> None:
@@ -282,6 +288,7 @@ async def open_stt_socket(
     on_failed: Callable[[], Awaitable[None]] | None = None,
     max_reconnects: int = MAX_RECONNECTS,
     reconnect_delay: float = RECONNECT_DELAY_S,
+    on_drop: OnDrop | None = None,
 ) -> SttHandle:
     headers = stt_headers(api_key=api_key, language=stt_language(language, model), model=model, fmt=fmt)
     handle = SttHandle(
@@ -292,6 +299,7 @@ async def open_stt_socket(
         on_failed=on_failed,
         max_reconnects=max_reconnects,
         reconnect_delay=reconnect_delay,
+        on_drop=on_drop,
     )
     await handle.start()
     return handle

@@ -12,7 +12,7 @@ function fmtCover(d: number): string {
 }
 
 /**
- * Hero of /inventory: 7 medicine rows by 40 facility columns, grouped under district bands.
+ * Hero of /inventory: one row per medicine by 40 facility columns, grouped under district bands.
  * Cell value is days of cover under the chosen demand factor.
  */
 export function InventoryHeatmap({

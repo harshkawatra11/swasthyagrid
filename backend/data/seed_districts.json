@@ -971,6 +971,1406 @@
       "units_remaining": 114,
       "avg_daily_consumption": 4,
       "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_chc_3",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 292,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_chc_3",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 441,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_chc_3",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 451,
+      "avg_daily_consumption": 17,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_chc_3",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 249,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_chc_3",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 136,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_chc_6",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 552,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_chc_6",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 220,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_chc_6",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 926,
+      "avg_daily_consumption": 27,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_chc_6",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 254,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_chc_6",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 178,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_1",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 454,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_1",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 274,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_1",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 560,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_1",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 93,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_1",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 154,
+      "avg_daily_consumption": 4,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_2",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 275,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_2",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 397,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_2",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 399,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_2",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 171,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_2",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 162,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_4",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 459,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_4",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 374,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_4",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 490,
+      "avg_daily_consumption": 12,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_4",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 85,
+      "avg_daily_consumption": 5,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_4",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 85,
+      "avg_daily_consumption": 5,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_5",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 315,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_5",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 126,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_5",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 276,
+      "avg_daily_consumption": 12,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_5",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 133,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_5",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 132,
+      "avg_daily_consumption": 4,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_7",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 343,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_7",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 383,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_7",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 542,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_7",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 138,
+      "avg_daily_consumption": 5,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_7",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 156,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_8",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 142,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_8",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 299,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_8",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 168,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_8",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 259,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "alwar_phc_8",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 256,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_chc_3",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 352,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_chc_3",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 261,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_chc_3",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 704,
+      "avg_daily_consumption": 18,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_chc_3",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 261,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_chc_3",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 189,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_chc_6",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 425,
+      "avg_daily_consumption": 18,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_chc_6",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 201,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_chc_6",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 386,
+      "avg_daily_consumption": 16,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_chc_6",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 405,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_chc_6",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 281,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_1",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 391,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_1",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 300,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_1",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 493,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_1",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 130,
+      "avg_daily_consumption": 5,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_1",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 118,
+      "avg_daily_consumption": 4,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_2",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 455,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_2",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 355,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_2",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 749,
+      "avg_daily_consumption": 17,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_2",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 103,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_2",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 116,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_4",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 453,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_4",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 441,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_4",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 276,
+      "avg_daily_consumption": 12,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_4",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 276,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_4",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 265,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_5",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 396,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_5",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 191,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_5",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 393,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_5",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 121,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_5",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 214,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_7",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 319,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_7",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 111,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_7",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 186,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_7",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 200,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_7",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 224,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_8",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 245,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_8",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 363,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_8",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 628,
+      "avg_daily_consumption": 16,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_8",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 117,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "bikaner_phc_8",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 130,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "chc_east",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 258,
+      "avg_daily_consumption": 17,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "chc_east",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 277,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "chc_east",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 1111,
+      "avg_daily_consumption": 25,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "chc_east",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 229,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "chc_east",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 268,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "chc_north",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 536,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "chc_north",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 166,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "chc_north",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 1055,
+      "avg_daily_consumption": 25,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "chc_north",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 283,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "chc_north",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 310,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_chc_3",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 347,
+      "avg_daily_consumption": 23,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_chc_3",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 238,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_chc_3",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 466,
+      "avg_daily_consumption": 16,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_chc_3",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 282,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_chc_3",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 170,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_chc_6",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 619,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_chc_6",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 264,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_chc_6",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 619,
+      "avg_daily_consumption": 20,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_chc_6",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 247,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_chc_6",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 326,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_1",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 477,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_1",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 173,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_1",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 270,
+      "avg_daily_consumption": 12,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_1",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 80,
+      "avg_daily_consumption": 4,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_1",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 111,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_2",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 445,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_2",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 183,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_2",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 305,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_2",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 197,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_2",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 223,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_4",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 509,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_4",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 198,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_4",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 318,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_4",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 233,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_4",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 173,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_5",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 258,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_5",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 105,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_5",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 476,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_5",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 236,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_5",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 227,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_7",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 456,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_7",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 312,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_7",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 421,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_7",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 64,
+      "avg_daily_consumption": 4,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_7",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 149,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_8",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 371,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_8",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 438,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_8",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 530,
+      "avg_daily_consumption": 12,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_8",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 91,
+      "avg_daily_consumption": 5,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "kota_phc_8",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 276,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_04",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 236,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_04",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 340,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_04",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 579,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_04",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 248,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_04",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 117,
+      "avg_daily_consumption": 5,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_09",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 284,
+      "avg_daily_consumption": 16,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_09",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 124,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_09",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 502,
+      "avg_daily_consumption": 12,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_09",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 158,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_09",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 92,
+      "avg_daily_consumption": 5,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_12",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 433,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_12",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 116,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_12",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 257,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_12",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 125,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_12",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 100,
+      "avg_daily_consumption": 4,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_18",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 359,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_18",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 246,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_18",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 296,
+      "avg_daily_consumption": 16,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_18",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 186,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_18",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 185,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_21",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 198,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_21",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 153,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_21",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 273,
+      "avg_daily_consumption": 12,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_21",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 229,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_21",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 170,
+      "avg_daily_consumption": 4,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_27",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 290,
+      "avg_daily_consumption": 12,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_27",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 327,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_27",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 487,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_27",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 287,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "phc_27",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 222,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_chc_3",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 266,
+      "avg_daily_consumption": 18,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_chc_3",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 304,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_chc_3",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 700,
+      "avg_daily_consumption": 21,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_chc_3",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 300,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_chc_3",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 148,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_chc_6",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 373,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_chc_6",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 415,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_chc_6",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 939,
+      "avg_daily_consumption": 22,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_chc_6",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 235,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_chc_6",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 296,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_1",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 231,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_1",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 141,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_1",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 692,
+      "avg_daily_consumption": 18,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_1",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 113,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_1",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 190,
+      "avg_daily_consumption": 5,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_2",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 477,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_2",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 145,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_2",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 268,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_2",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 204,
+      "avg_daily_consumption": 5,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_2",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 129,
+      "avg_daily_consumption": 4,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_4",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 144,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_4",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 256,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_4",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 678,
+      "avg_daily_consumption": 17,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_4",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 214,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_4",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 122,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_5",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 243,
+      "avg_daily_consumption": 15,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_5",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 352,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_5",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 540,
+      "avg_daily_consumption": 13,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_5",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 211,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_5",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 237,
+      "avg_daily_consumption": 7,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_7",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 228,
+      "avg_daily_consumption": 9,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_7",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 245,
+      "avg_daily_consumption": 10,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_7",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 688,
+      "avg_daily_consumption": 18,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_7",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 205,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_7",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 229,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_8",
+      "medicine_name": "Amlodipine 5 mg",
+      "units_remaining": 312,
+      "avg_daily_consumption": 11,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_8",
+      "medicine_name": "Telmisartan 40 mg",
+      "units_remaining": 198,
+      "avg_daily_consumption": 8,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_8",
+      "medicine_name": "Metformin 500 mg",
+      "units_remaining": 263,
+      "avg_daily_consumption": 14,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_8",
+      "medicine_name": "Glimepiride 1 mg",
+      "units_remaining": 153,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
+    },
+    {
+      "facility_id": "udaipur_phc_8",
+      "medicine_name": "Atorvastatin 10 mg",
+      "units_remaining": 154,
+      "avg_daily_consumption": 6,
+      "reorder_threshold_days": 5
     }
   ],
   "beds": [

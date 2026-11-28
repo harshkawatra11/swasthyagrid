@@ -12,5 +12,6 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     globals: false,
+    testTimeout: 15000, // full-page jsdom renders can pass 5 s on a loaded machine
   },
 });

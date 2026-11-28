@@ -9,8 +9,11 @@ Every tool call runs against the same services layer the typed Ask endpoint
 uses (see app.tools.v2), so a spoken and a typed answer can never disagree.
 
 The LLM is Gnani Evon v3.3 when EVON_BASE_URL is configured, falling back to
-Gemini through its OpenAI-compatible endpoint (see app.llm.router). Voice is
-Gnani Prisma v2.5 (STT) and Timbre v2.5 (TTS), both on the Vachana API.
+Gemini through its OpenAI-compatible endpoint, then Sarvam (see app.llm.router).
+Speech is Gnani Prisma and Timbre first, then Sarvam (see app.voice.providers).
+
+In `register` mode a final transcript becomes a stock register draft that is read
+back and written only after a spoken or tapped confirm (see app.register).
 """
 
 import asyncio
@@ -31,14 +34,16 @@ from app.core.config import Settings
 from app.llm.client import LlmHTTPError, ToolCallAccumulator
 from app.llm.router import LlmRouter
 from app.prompts.voice_prompt import voice_system_prompt
+from app.register.service import RegisterService, reply_intent
 from app.services.district_service import DistrictService
 from app.services.forecast_service import ForecastService
 from app.services.recommendation_service import RecommendationService
 from app.tools.resolve import resolve_district, resolve_facility
 from app.tools.schemas import TOOL_SCHEMAS
 from app.tools.v2 import ToolResult, build_tool_functions, tool_label
-from app.voice import fillers, gnani_stt
-from app.voice.gnani_tts import AudioChunk, TtsStream
+from app.voice import fillers, gnani_stt, sarvam_tts
+from app.voice.gnani_tts import AudioChunk
+from app.voice.providers import KEY_NOT_SET, SARVAM, ChainStt, ChainTts, SpeechChain
 from app.voice.segmenter import SentenceSegmenter
 from app.voice.speech import choose_language, fallback_text, prepare_speech
 from app.voice.turns import Turn, TurnController
@@ -72,21 +77,16 @@ ERROR_MESSAGES = {
     "tool_error": "A data lookup failed. Please try again.",
     "tts_timeout": "Speech output timed out. The answer is shown as text.",
     "tts_error": "Speech output failed. The answer is shown as text.",
-    "no_key": "Voice agent is unavailable: no LLM is configured on the server (set EVON_BASE_URL or GEMINI_API_KEY).",
-    "no_voice_key": "Speech is unavailable: GNANI_API_KEY is not configured. Typed questions still work.",
+    "no_key": "Voice agent is unavailable: no LLM is configured on the server (set EVON_BASE_URL, GEMINI_API_KEY or SARVAM_API_KEY).",
+    "no_voice_key": "Speech key not set: typed questions still work. Set GNANI_API_KEY or SARVAM_API_KEY on the server.",
+    "register_error": "That register entry could not be saved. Please try again.",
     "internal": "Something went wrong on this turn.",
 }
 
-STACK_LABELS = {
-    "prisma-v2.5": "Gnani Prisma v2.5",
-    "prisma-v3.0": "Gnani Prisma v3.0",
-    "timbre-v2.5": "Gnani Timbre v2.5",
-    "timbre-v3.0": "Gnani Timbre v3.0",
+REGISTER_GREETING = {
+    "en-IN": "Stock register ready. Say what arrived, what was issued and what was wasted.",
+    "hi-IN": "Stock register तैयार है। बताइए क्या आया, क्या दिया और क्या खराब हुआ।",
 }
-
-
-def _label(model: str) -> str:
-    return STACK_LABELS.get(model, model)
 
 
 class Sender(Protocol):
@@ -116,6 +116,7 @@ class _Run:
     filler_armed: bool = False
     filler_fired: bool = False
     filler_task: "asyncio.Task | None" = None
+    stt_provider: str | None = None  # speech provider that heard this turn
     tts_task: "asyncio.Task | None" = None
     tts_ok: bool = True
     tts_error_sent: bool = False
@@ -154,7 +155,12 @@ class VoiceSession:
     scope: str | None = None
     mode: str = "handsfree"
     speak: bool = True
-    tts: TtsStream | None = None
+    tts: Any = None  # a ChainTts, or a test double
+    speech: SpeechChain | None = None
+    register: RegisterService | None = None
+    register_facility: str | None = None
+    register_draft_id: str | None = None
+    _input_stt: str | None = None
     llm: LlmRouter | None = None
     logistics: Any = None
     insights: Any = None
@@ -168,6 +174,8 @@ class VoiceSession:
     _prewarm_task: "asyncio.Task | None" = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
+        if self.speech is None:
+            self.speech = SpeechChain(self.settings)
         self._tools = self.tools or build_tool_functions(
             self.district, self.forecast, self.recommendation, self.logistics, self.insights
         )
@@ -192,6 +200,7 @@ class VoiceSession:
         scope: str | None = None,
         mode: str = "handsfree",
         protocol: int = 2,
+        facility_id: str | None = None,
     ) -> None:
         if protocol != 2:
             raise ValueError("Only voice protocol 2 is supported")
@@ -199,74 +208,98 @@ class VoiceSession:
         self.scope = scope
         self.mode = mode
         self.history = [{"role": "system", "content": voice_system_prompt()}]
+        if mode == "register" and facility_id:
+            self.register_facility = facility_id
+            if self.register is None:
+                from app.api import deps
+
+                self.register = deps.get_register_service()
 
         await self._open_stt()
         real_tts = False
-        if self.speak and self.tts is None and self.settings.gnani_api_key:
+        if self.speak and self.tts is None and self.speech.configured:
             real_tts = True
-            self.tts = TtsStream(
-                api_key=self.settings.gnani_api_key,
-                model=self.settings.gnani_tts_model,
-                voices={
-                    "en-IN": self.settings.gnani_tts_voice_en,
-                    "hi-IN": self.settings.gnani_tts_voice_hi,
-                },
-                mode=self.settings.gnani_tts_mode,
-                sample_rate=self.settings.gnani_tts_sample_rate,
-                speed=self.settings.gnani_tts_speed,
-                ws_url=self.settings.gnani_tts_ws_url,
-                rest_url=self.settings.gnani_tts_rest_url,
-            )
+            self.tts = ChainTts(self.speech)
         await self._send(self._ready_frame())
+        if not self.speech.configured:
+            await self._send(
+                {"t": "error", "message": ERROR_MESSAGES["no_voice_key"], "fatal": False, "code": "no_voice_key"}
+            )
         if real_tts:
             self._prewarm_fillers()
         greeting_language = self.language if self.language != "auto" else "hi-IN"
+        greetings = REGISTER_GREETING if self.register_facility else GREETING
         await self.turns.start_turn(
-            "", greeting_language, canned=GREETING.get(greeting_language, GREETING["hi-IN"])
+            "", greeting_language, canned=greetings.get(greeting_language, greetings["hi-IN"])
         )
+
+    def _filler_args(self, language: str) -> dict[str, Any]:
+        """Filler synthesis arguments for whichever provider is speaking now."""
+        assert self.tts is not None
+        s = self.settings
+        if isinstance(self.tts, ChainTts) and self.tts.current == SARVAM:
+
+            async def synth(*, api_key, text, voice, model, language):
+                return await sarvam_tts.synthesize(
+                    api_key=api_key, text=text, speaker=voice, model=model, language=language
+                )
+
+            return {"api_key": s.sarvam_api_key or "", "voice": s.sarvam_speaker,
+                    "model": s.sarvam_tts_model, "language": language, "synth": synth}
+        return {"api_key": s.gnani_api_key or "", "voice": self.tts.voice_for(language),
+                "model": s.gnani_tts_model, "language": language}
 
     def _prewarm_fillers(self) -> None:
         """Synthesize both filler clips in the background so the first tool turn
         can play one within its budget. Only when start() built the real TTS stream."""
-        if not self.settings.gnani_api_key or self.tts is None:
+        if not self.speech.configured or self.tts is None or self.register_facility:
             return
 
         async def warm() -> None:
             # Give the greeting's own TTS request time to finish first: Gnani
             # allows only one active TTS request per key.
             await asyncio.sleep(3.0)
-            assert self.tts is not None
             for language in ("en-IN", "hi-IN"):
                 try:
-                    await fillers.get_filler(
-                        api_key=self.settings.gnani_api_key or "",
-                        voice=self.tts.voice_for(language),
-                        model=self.settings.gnani_tts_model,
-                        language=language,
-                    )
+                    await fillers.get_filler(**self._filler_args(language))
                 except Exception:
                     logger.debug("filler prewarm failed for %s", language, exc_info=True)
 
         self._prewarm_task = asyncio.get_running_loop().create_task(warm())
 
     async def _open_stt(self) -> None:
-        if self.settings.gnani_api_key:
-            try:
-                self._stt_handle = await gnani_stt.open_stt_socket(
-                    api_key=self.settings.gnani_api_key,
-                    language=self.language,
-                    model=self.settings.gnani_stt_model,
-                    fmt=self.settings.gnani_stt_format,
-                    url=self.settings.gnani_stt_ws_url,
-                    on_event=self._on_stt_event,
-                    on_failed=self._on_stt_failed,
-                )
-                self._stt_mode = "ws"
-            except Exception:
-                logger.exception("Failed to open Gnani STT socket, degrading to typed mode")
-                self._stt_mode = "rest"
-        else:
-            self._stt_mode = "rest"
+        self._stt_mode = "rest"
+        if not self.speech.configured:
+            return
+        handle = ChainStt(
+            self.speech,
+            language=self.language,
+            on_event=self._handle_stt,
+            on_failed=self._on_stt_failed,
+            on_switch=self._on_speech_switch,
+        )
+        try:
+            await handle.start()
+        except Exception:
+            logger.exception("Failed to open a speech-to-text socket, degrading to typed mode")
+            return
+        self._stt_handle = handle
+        self._stt_mode = "ws"
+
+    async def _on_speech_switch(self) -> None:
+        await self._send(self._ready_frame())
+
+    def _stt_label(self) -> str:
+        if self._stt_mode == "ws":
+            label = getattr(self._stt_handle, "label", None)
+            return label or self.speech.stt_label((self.speech.candidates() or ["gnani"])[0])
+        return "typed input" if self.speech.configured else KEY_NOT_SET
+
+    def _tts_label(self) -> str:
+        if self.tts is None:
+            return "off" if self.speech.configured else KEY_NOT_SET
+        label = getattr(self.tts, "label", None) or self.speech.tts_label("gnani")
+        return f"{label} · {self.tts.voice_for(self.language)}"
 
     def _ready_frame(self) -> dict[str, Any]:
         return {
@@ -276,13 +309,10 @@ class VoiceSession:
             "ttsMode": self.tts.mode if self.tts is not None else "rest",
             "protocol": 2,
             "speaker": self.tts.voice_for(self.language) if self.tts is not None else None,
+            "speechKeySet": self.speech.configured,
             "stack": {
-                "stt": _label(self.settings.gnani_stt_model) if self._stt_mode == "ws" else "typed input",
-                "tts": (
-                    f"{_label(self.settings.gnani_tts_model)} · {self.tts.voice_for(self.language)}"
-                    if self.tts is not None
-                    else "off"
-                ),
+                "stt": self._stt_label(),
+                "tts": self._tts_label(),
                 "llm": (self.llm.primary_label if self.llm is not None else None) or "not configured",
             },
         }
@@ -309,20 +339,26 @@ class VoiceSession:
     # ------------------------------------------------------------------ STT
 
     async def _on_stt_event(self, event: dict[str, Any]) -> None:
-        ev = gnani_stt.parse_stt_event(event)
+        """A raw Gnani event (the chain parses each provider's own events)."""
+        await self._handle_stt(gnani_stt.parse_stt_event(event))
+
+    async def _handle_stt(self, ev: Any) -> None:
         if ev.kind == "vad_start":
             await self._send({"t": "vad", "state": "start"})
             self.turns.on_speech_start()
         elif ev.kind == "vad_end":
             await self._send({"t": "vad", "state": "end"})
+        elif ev.kind == "partial":  # Sarvam streams partials; Gnani does not
+            await self._send({"t": "partial", "text": ev.text})
+            await self.turns.on_partial(ev.text)
         elif ev.kind == "final":
-            # Gnani sends no partial transcripts: the final transcript is both
-            # the instant text shown to the officer and the signal that confirms
-            # an armed barge-in (turns.py still enforces a minimum word count and
-            # the 400ms echo guard).
+            # With Gnani the final transcript is both the instant text shown to the
+            # officer and the signal that confirms an armed barge-in (turns.py still
+            # enforces a minimum word count and the 400ms echo guard).
             await self._send({"t": "partial", "text": ev.text})
             await self.turns.on_partial(ev.text)
             language = choose_language(self.language, stt_language=ev.language, text=ev.text)
+            self._input_stt = getattr(self._stt_handle, "label", None)
             self.turns.on_final(ev.text, language)
         elif ev.kind == "error":
             await self._degrade_stt(f"STT error: {ev.message}")
@@ -358,7 +394,20 @@ class VoiceSession:
         if not text.strip():
             return
         language = choose_language(self.language, text=text)
+        self._input_stt = None
         await self.turns.start_turn(text.strip(), language, client_turn_id)
+
+    def update_register_draft(self, draft_id: str, lines: list[Any]) -> None:
+        """On-screen edits to the pending draft, so a spoken confirm saves them."""
+        if self.register is not None and draft_id and draft_id == self.register_draft_id:
+            with contextlib.suppress(Exception):
+                self.register.update(draft_id, lines)
+
+    def discard_register_draft(self, draft_id: str) -> None:
+        """Discard tapped on screen: a later spoken "haan" must not save it."""
+        if self.register is not None and draft_id and draft_id == self.register_draft_id:
+            self.register.discard(draft_id)
+            self.register_draft_id = None
 
     async def handle_context(self, frame: dict[str, Any]) -> None:
         if "scope" in frame:
@@ -397,7 +446,8 @@ class VoiceSession:
             self.history.append({"role": "system", "content": INTERRUPTED_NOTE})
 
     async def _run_turn_v2(self, turn: Turn) -> None:
-        run = _Run(turn=turn)
+        spoken = turn.canned is None and turn.client_turn_id is None
+        run = _Run(turn=turn, stt_provider=self._input_stt if spoken else None)
         try:
             if turn.canned is not None:
                 await self._run_canned(run)
@@ -445,6 +495,10 @@ class VoiceSession:
         self.history.append({"role": "user", "content": turn.text})
         turn.meta["user_logged"] = True
 
+        if self.register_facility:
+            await self._do_register_turn(run)
+            return
+
         if self.llm is None or not self.llm.configured:
             await self._send_error(turn, "no_key", fatal=True)
             return
@@ -472,6 +526,49 @@ class VoiceSession:
         if not run.spoken:
             await self._speak_text(run, NO_DATA_LINE)
         await self._finish_turn(run, turn_msgs=turn_msgs)
+
+    # ------------------------------------------------------------- register
+
+    async def _do_register_turn(self, run: _Run) -> None:
+        """Draft, read back, and write only after "confirm". Works with no LLM key."""
+        turn = run.turn
+        assert self.register is not None and self.register_facility is not None
+        self._start_tts(run)
+        pending = self.register_draft_id
+        intent = reply_intent(turn.text) if pending else None
+        hindi = turn.language.startswith("hi")
+        try:
+            if intent == "confirm":
+                self.register_draft_id = None
+                result = self.register.commit(pending or "")
+                await self._send(
+                    {"t": "register_committed", "turnId": turn.id, "result": result.model_dump()}
+                )
+                done = ", ".join(f"{x.medicine_name.split(' (')[0]} {x.after}" for x in result.lines)
+                await self._speak_sentence(
+                    run, f"Save हो गया। नया balance: {done}।" if hindi else f"Saved. New balance: {done}."
+                )
+            elif intent == "cancel":
+                self.register.discard(pending or "")
+                self.register_draft_id = None
+                await self._send({"t": "register_discarded", "turnId": turn.id})
+                await self._speak_sentence(
+                    run, "ठीक है, हटा दिया।" if hindi else "Discarded. Nothing was written."
+                )
+            else:
+                draft = await self.register.draft_from_transcript(
+                    self.register_facility, turn.text, turn.language
+                )
+                if pending:
+                    self.register.discard(pending)
+                self.register_draft_id = draft.draft_id
+                await self._send({"t": "register_draft", "turnId": turn.id, "draft": draft.model_dump()})
+                for sentence in draft.read_back:
+                    await self._speak_sentence(run, sentence)
+        except Exception:
+            logger.warning("register turn failed", exc_info=True)
+            await self._send_error(turn, "register_error")
+        await self._finish_turn(run, log_history=False)
 
     # ----------------------------------------------------------------- LLM
 
@@ -762,12 +859,7 @@ class VoiceSession:
                 return
             run.filler_fired = True
             assert self.tts is not None
-            synth = await fillers.get_filler(
-                api_key=self.settings.gnani_api_key or "",
-                voice=self.tts.voice_for(turn.language),
-                model=self.settings.gnani_tts_model,
-                language=turn.language,
-            )
+            synth = await fillers.get_filler(**self._filler_args(turn.language))
             if run.first_answer_audio_at is not None or turn.cancelled:
                 return
             now = self.clock()
@@ -866,6 +958,8 @@ class VoiceSession:
             "totalMs": _ms(start, self.clock()),
             "tools": list(run.tools),
             "llm": self.llm.last_label if self.llm is not None else None,
+            "stt_provider": run.stt_provider,
+            "tts_provider": getattr(self.tts, "served_label", None) if run.first_answer_audio_at else None,
         }
 
     async def _send_error(self, turn: Turn, code: str, *, fatal: bool = False) -> None:
