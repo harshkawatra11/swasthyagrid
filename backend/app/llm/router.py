@@ -1,4 +1,4 @@
-"""Ordered LLM providers: Evon first when an endpoint is configured, then Gemini, then Sarvam.
+"""Ordered LLM providers: Bedrock first on the AWS build, else Evon, then Gemini, then Sarvam.
 
 Fails over only before the first streamed delta (never mid-answer) and parks a failed
 provider for `cooldown_s` so a cold or dead Evon endpoint costs one attempt, not one per
@@ -58,7 +58,31 @@ def build_providers(settings: Settings) -> list[LlmProvider]:
             auth_header="api-subscription-key",
             extra_body={"reasoning_effort": None},
         )
-    order = [evon, gemini] if settings.llm_primary == "evon" else [gemini, evon]
+    bedrock = None
+    if settings.bedrock_enabled:
+        token_fn = None
+        if not settings.bedrock_api_key:
+            from app.llm.bedrock_token import bedrock_token
+
+            token_fn = bedrock_token(settings.aws_region)
+        extra = {"reasoning_effort": settings.bedrock_reasoning_effort} if settings.bedrock_reasoning_effort else {}
+        bedrock = LlmProvider(
+            name="bedrock",
+            label=f"Amazon Bedrock ({settings.bedrock_model})",
+            base_url=settings.bedrock_base_url,
+            model=settings.bedrock_model,
+            api_key=settings.bedrock_api_key,
+            token_fn=token_fn,
+            extra_body=extra,
+            connect_timeout=5.0,
+            max_tokens_floor=1024,
+        )
+    if settings.llm_primary == "bedrock":
+        order = [bedrock, evon, gemini]
+    elif settings.llm_primary == "evon":
+        order = [evon, gemini, bedrock]
+    else:
+        order = [gemini, evon, bedrock]
     return [p for p in [*order, sarvam] if p is not None]
 
 

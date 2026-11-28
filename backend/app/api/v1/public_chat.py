@@ -19,9 +19,9 @@ router = APIRouter(prefix="/api/v1", tags=["Citizen Services"])
 )
 def public_chat(body: AskRequest, agent=Depends(get_public_agent)):
     settings = get_settings()
-    if not settings.gemini_api_key:
+    if not settings.gemini_api_key and not settings.bedrock_enabled:
         raise HTTPException(
             status_code=503,
-            detail="Citizen Services are currently unavailable. GEMINI_API_KEY is not configured on the server.",
+            detail="The health assistant is currently unavailable. No language model is configured on the server.",
         )
     return agent.ask(body.message)

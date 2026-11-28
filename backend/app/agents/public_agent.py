@@ -23,6 +23,12 @@ FALLBACK_MESSAGE = (
     "or the Gemini API could not be reached."
 )
 
+CITIZEN_INSTRUCTION = (
+    SYSTEM_PROMPT + "\n\nYou are talking to a citizen or patient. "
+    "Provide direct, helpful, and compassionate answers. If they ask about emergencies, "
+    "always direct them to 108. If they ask about nearby hospitals, use your tools to find one."
+)
+
 
 class PublicAgent:
     def __init__(self, settings: Settings):
@@ -40,23 +46,35 @@ class PublicAgent:
                 self._client = None
 
     def ask(self, message: str) -> dict:
-        if self._client is None:
-            return {"answer": FALLBACK_MESSAGE, "tool_calls": [], "confidence": None}
+        if self.settings.bedrock_enabled or self._client is None:
+            return self._ask_router(message)
+        return self._ask_gemini(message)
+
+    def _ask_router(self, message: str) -> dict:
+        from app.api.deps import get_llm_router
 
         try:
-            from google.genai import types
-
-            # Adjust system instruction for citizens
-            citizen_instruction = (
-                SYSTEM_PROMPT + "\n\nYou are talking to a citizen or patient. "
-                "Provide direct, helpful, and compassionate answers. If they ask about emergencies, "
-                "always direct them to 108. If they ask about nearby hospitals, use your tools to find one."
+            router = get_llm_router()
+            if not router.configured:
+                return {"answer": FALLBACK_MESSAGE, "tool_calls": [], "confidence": None}
+            res, _provider = router.complete_sync(
+                messages=[{"role": "system", "content": CITIZEN_INSTRUCTION}, {"role": "user", "content": message}],
+                max_tokens=500,
+                temperature=0.3,
             )
+            return {"answer": res.content or FALLBACK_MESSAGE, "tool_calls": [], "confidence": 70}
+        except Exception:
+            logger.exception("Router call failed in PublicAgent")
+            return {"answer": FALLBACK_MESSAGE, "tool_calls": [], "confidence": None}
+
+    def _ask_gemini(self, message: str) -> dict:
+        try:
+            from google.genai import types
 
             chat = self._client.chats.create(
                 model=self.settings.gemini_model,
                 config=types.GenerateContentConfig(
-                    system_instruction=citizen_instruction,
+                    system_instruction=CITIZEN_INSTRUCTION,
                     tools=self.tools,
                 ),
             )

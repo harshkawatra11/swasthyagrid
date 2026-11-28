@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import threading
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -166,3 +167,57 @@ class JsonFileStateStore(StateStore):
                     os.replace(path, path.with_name(f"{path.name}.{tag}-{stamp}"))
                 except OSError:
                     logger.warning("Could not back up %s", path.name, exc_info=True)
+
+
+class S3MirroredStateStore(JsonFileStateStore):
+    """The JSON file stays the working copy; Amazon S3 keeps a copy that survives a rebuilt instance.
+
+    Uploads are throttled to one every `min_interval_s`. A reset deletes the S3 copy too, so a fresh demo does not
+    come back as the old one.
+    """
+
+    def __init__(self, path, bucket: str, prefix: str = "logistics/", min_interval_s: float = 30.0, client=None, clock=time.monotonic):
+        super().__init__(path)
+        self.bucket = bucket
+        self.key = prefix.rstrip("/") + "/logistics_state.json"
+        self._s3 = client
+        self._min = min_interval_s
+        self._clock = clock
+        self._last = float("-inf")
+
+    @property
+    def s3(self):
+        if self._s3 is None:
+            import boto3
+
+            self._s3 = boto3.client("s3")
+        return self._s3
+
+    def load(self):
+        if not self.path.exists():
+            try:
+                body = self.s3.get_object(Bucket=self.bucket, Key=self.key)["Body"].read()
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                self.path.write_bytes(body)
+                logger.info("Restored logistics state from s3://%s/%s", self.bucket, self.key)
+            except Exception as exc:  # no snapshot yet, or S3 unreachable: start from seed
+                logger.info("No S3 logistics snapshot restored (%s)", type(exc).__name__)
+        return super().load()
+
+    def save(self, state) -> None:
+        super().save(state)
+        now = self._clock()
+        if now - self._last < self._min:
+            return
+        self._last = now
+        try:
+            self.s3.put_object(Bucket=self.bucket, Key=self.key, Body=self.path.read_bytes(), ContentType="application/json")
+        except Exception:
+            logger.warning("S3 snapshot upload failed; the local file is still current", exc_info=True)
+
+    def backup(self) -> None:
+        super().backup()
+        try:
+            self.s3.delete_object(Bucket=self.bucket, Key=self.key)
+        except Exception:
+            logger.warning("Could not delete the S3 snapshot during reset", exc_info=True)

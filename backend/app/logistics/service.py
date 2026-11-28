@@ -34,7 +34,13 @@ from app.logistics.models import (
     TripPlan,
     Vehicle,
 )
-from app.logistics.store import JsonFileStateStore, LogisticsState, MemoryStateStore, StateStore
+from app.logistics.store import (
+    JsonFileStateStore,
+    LogisticsState,
+    MemoryStateStore,
+    S3MirroredStateStore,
+    StateStore,
+)
 from app.logistics.views import (
     DriverRef,
     GanttSegment,
@@ -1814,7 +1820,15 @@ def build_logistics_service(
     settings: Settings | None = None,
 ) -> LogisticsService:
     settings = settings or get_settings()
-    store = JsonFileStateStore(settings.logistics_state_path)
+    if settings.state_s3_bucket:
+        store: StateStore = S3MirroredStateStore(
+            settings.logistics_state_path,
+            settings.state_s3_bucket,
+            settings.state_s3_prefix,
+            settings.state_s3_min_interval_s,
+        )
+    else:
+        store = JsonFileStateStore(settings.logistics_state_path)
     scenario_start = (
         parse_iso(settings.logistics_scenario_start) if settings.logistics_scenario_start else None
     )

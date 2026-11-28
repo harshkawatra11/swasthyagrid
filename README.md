@@ -4,9 +4,10 @@
 
 *Forecast the stock-out before it happens, propose the fix, watch the truck move, close the loop when the delivery is confirmed.*
 
-[![Live App](https://img.shields.io/badge/Live_App-swasthyagrid.vercel.app-2dd4a7?style=for-the-badge&logo=vercel&logoColor=white)](https://swasthyagrid.vercel.app)
-[![Backend](https://img.shields.io/badge/Backend-Cloud_Run-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)](https://swasthyagrid-api-931659549341.us-central1.run.app/health)
-[![Backend tests](https://img.shields.io/badge/backend_tests-452_passing-19b98c?style=for-the-badge&logo=pytest&logoColor=white)](#testing-and-evaluation)
+[![Live App](https://img.shields.io/badge/Live_App-d1pms6xa87c067.cloudfront.net-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](https://d1pms6xa87c067.cloudfront.net)
+[![AWS](https://img.shields.io/badge/Runs_on-AWS_Sydney_(ap--southeast--2)-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](#runs-on-aws)
+[![Amazon Bedrock](https://img.shields.io/badge/Amazon_Bedrock-gpt--oss-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white)](#runs-on-aws)
+[![Backend tests](https://img.shields.io/badge/backend_tests-461_passing-19b98c?style=for-the-badge&logo=pytest&logoColor=white)](#testing-and-evaluation)
 [![Frontend tests](https://img.shields.io/badge/frontend_tests-278_passing-19b98c?style=for-the-badge&logo=vitest&logoColor=white)](#testing-and-evaluation)
 [![License](https://img.shields.io/badge/license-Apache_2.0-93691f?style=for-the-badge)](LICENSE)
 
@@ -16,9 +17,9 @@
 [![Gnani Prisma](https://img.shields.io/badge/Gnani_Prisma_v2.5-speech_to_text-5b8def?style=for-the-badge)](https://www.gnani.ai)
 [![Gnani Timbre](https://img.shields.io/badge/Gnani_Timbre_v2.5-text_to_speech-5b8def?style=for-the-badge)](https://www.gnani.ai)
 [![Gnani Evon](https://img.shields.io/badge/Gnani_Evon_v3.3-primary_LLM-5b8def?style=for-the-badge)](https://huggingface.co/gnani/gnani-evon-v3.3-30B-A3B)
-[![Gemini](https://img.shields.io/badge/Gemini-live_fallback_%2B_typed_ask-9b87f5?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev)
-[![Firestore](https://img.shields.io/badge/Firestore-CRM_ledger-f2b84b?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/docs/firestore)
+[![Gemini](https://img.shields.io/badge/Gemini-fallback-9b87f5?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev)
 
+[Runs on AWS](#runs-on-aws) &middot;
 [The problem](#the-problem) &middot;
 [The loop](#the-loop-not-five-screens) &middot;
 [Voice stack](#voice-and-language-stack) &middot;
@@ -37,6 +38,44 @@
 </div>
 
 ---
+
+## Runs on AWS
+
+Live: **https://d1pms6xa87c067.cloudfront.net** (Amazon CloudFront in front of one Amazon EC2 instance in Sydney, `ap-southeast-2`).
+Built for Techfest 2026-27 Campus to Cloud, sponsored by AWS. All stock, facility and delivery data is simulated.
+
+The prototype runs in Sydney because the hackathon's AWS project only allows that region. A state deployment would
+move to Mumbai (`ap-south-1`) by changing one variable (`REGION` in `deploy/aws/deploy.sh`, `AWS_REGION` in the
+backend). Data in the prototype is held in Sydney, not in India.
+
+| AWS service | What it does in SwasthyaGrid | Why this one |
+|---|---|---|
+| Amazon CloudFront | One HTTPS URL for the app, the REST API, the live stream and the voice WebSocket | TLS and WebSockets with no certificate to manage; edges in India |
+| Amazon EC2 (t8i.small, Amazon Linux 2023) | Runs Nginx, the Next.js frontend and the FastAPI backend in Docker | The backend holds a live simulation loop, a server-sent event stream and voice sockets, which need a long-running process |
+| Amazon Bedrock (openai.gpt-oss-120b) | Answers typed and spoken questions and drafts register lines, calling tools that read live data | Managed model in Sydney; short-term API keys minted from the instance role, so no model secret sits on the server |
+| Amazon S3 | Keeps a snapshot of the supply-chain state and the release bundles | A rebuilt instance resumes where it left off; versioned and encrypted |
+| AWS Systems Manager | Parameter Store holds speech keys as SecureString; Run Command deploys each release | No SSH port open; no keys in the image or the repository |
+| Amazon CloudWatch Logs | Collects backend, frontend and Nginx logs | One place to read errors during the demo |
+| AWS IAM | One instance role with only the permissions above | Least privilege |
+| AWS Budgets | Alert at 80% of a $10 monthly budget | Keeps the build inside Free plan credits |
+
+What stays outside AWS: Gnani Vachana speech (Sarvam as fallback) for Indian-language speech to text and voice,
+because their Hindi and Hinglish models are the reason the register works by voice. If every model or speech key is
+missing, the rule parser and typed entry still work.
+
+Architecture:
+
+    Browser (centre staff, district officer)
+       │ HTTPS / WSS
+    Amazon CloudFront ──► EC2 (Nginx :80)
+                             ├─ /      → Next.js 16 (sg-frontend)
+                             └─ /be/   → FastAPI (sg-backend) ──► Amazon Bedrock (LLM)
+                                                              ├─► Amazon S3 (state snapshot)
+                                                              ├─► SSM Parameter Store (keys)
+                                                              ├─► CloudWatch Logs
+                                                              └─► Gnani / Sarvam (speech)
+
+Deploy your own: see [docs/11-aws-deployment.md](docs/11-aws-deployment.md).
 
 ## Build for Bharat (Wispr Flow × Scaler): run it in one command
 
@@ -413,6 +452,8 @@ The CRM is a separate git repository (`SwasthyaGrid-CRM`, branch `feat/deliverie
 
 Everything below describes the single live deployment. For how multiple independent state or country deployments would relate to each other without sharing facility-level data, see [`docs/federation.md`](docs/federation.md).
 
+The diagram below shows the earlier Vercel and Cloud Run build. The current AWS deployment is drawn in [Runs on AWS](#runs-on-aws).
+
 ```mermaid
 flowchart LR
   subgraph Browser
@@ -657,6 +698,12 @@ What is real:
 
 ## Deployed environments
 r
+| Environment | URL | Status |
+|---|---|---|
+| AWS (CloudFront, EC2 in Sydney, Bedrock) | https://d1pms6xa87c067.cloudfront.net | Current. See [Runs on AWS](#runs-on-aws) and [docs/11-aws-deployment.md](docs/11-aws-deployment.md) |
+| Google Cloud Run backend | `swasthyagrid-api` in `us-central1` | Earlier build, not maintained for this submission |
+| Vercel frontend | `swasthyagrid.vercel.app` | Earlier build, not maintained for this submission |
+
 > **Status, 28 Nov 2026.** The frontend at `swasthyagrid.vercel.app` and the Cloud Run backend are both live, with simulated data. To run everything locally without keys: `docker compose up --build`, then open http://localhost:3000.
 
 ```mermaid
@@ -794,6 +841,15 @@ None of the values below are real. Never commit `.env*` files. `backend/.env`, `
 | `CORS_ORIGINS` | localhost and 127.0.0.1 on ports 3000 and 3001 | Allowed origins |
 | `CORS_ORIGIN_REGEX` | `http://(localhost\|127\.0\.0\.1):30\d\d` (unset in production) | Dev origins, used by CORS and the voice origin check |
 | `ENVIRONMENT` | `local` | `production` disables admin endpoints and the dev origin regex |
+| `AWS_REGION` | `ap-southeast-2` | Region for Bedrock, S3 and SSM; `ap-south-1` for a Mumbai deployment |
+| `BEDROCK_ENABLED` | `false` | Adds Amazon Bedrock to the LLM router |
+| `BEDROCK_BASE_URL` | `https://bedrock-mantle.ap-southeast-2.api.aws/v1` | Bedrock's OpenAI-compatible Chat Completions endpoint |
+| `BEDROCK_MODEL` | `openai.gpt-oss-120b` | Bedrock model id |
+| `BEDROCK_API_KEY` | none | Long-term Bedrock key; empty means short-term keys minted from the AWS role |
+| `BEDROCK_REASONING_EFFORT` | `low` | Reasoning effort sent to the model |
+| `STATE_S3_BUCKET` | none | Mirror the logistics state file to this S3 bucket; unset turns the mirror off |
+| `STATE_S3_PREFIX` | `logistics/` | Key prefix inside the bucket |
+| `STATE_S3_MIN_INTERVAL_S` | `30` | Fewest seconds between two uploads of the state file |
 
 ### `frontend/.env.local`
 
